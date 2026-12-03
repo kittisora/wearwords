@@ -51,3 +51,19 @@ waste watch water wave wax weed weight whip whisk whistle wink wish witness wobb
 worry wound wrap wreck wrestle yell yield zip zone
 pay* fall* drum hug sob+ jot+ dot+ fret+ shun hem ham hymn mop glint grunt slump stump
 lump clump husk thump plumb thrust* burst* hurl twirl whirl swirl skim trudge truck flex
+# More words that are both: short ones first.
+aid bag bed bid bob cop cow cue dab dub ebb fib gag gas jab jig lag lug mar mat nab nip pet pun rag
+rat rib rig rut sag sap sue tan vet vow wed woo yap zap age home size top center favor
+interest master ball bone mouth front stone steel plane tone phrase segment
+pluck chirp chomp grasp scalp crumb frown glimpse groan grunt gulp hiccup hoot hum jolt kick knead
+lick loom lurch moan mutter nibble nod peck pinch pluck plunge poke pounce prance purr quack quake
+rasp roar rustle scoff scowl screech shriek shrug shudder sigh sizzle slurp smirk snarl sneer
+sniff snort snuffle sob splutter squawk squeal stammer stomp stroke strut sulk swagger swig thud
+tickle titter twitch wail wheeze whimper whine whoop wink yelp yowl
+boast bolt bounce brawl bump clamp clang clank clatter clink crackle crunch dent drape
+fling* flop fluff flush fumble gash glare glitter graze grind* gripe halt hassle heave hop jest
+jingle knock lilt limp lisp lodge lunge mash maul mince mob muffle nag nick pant pat patter pelt
+plop pluck plunk prick prod pry puff quibble rally rant rasp ravel romp rove sag scald scrawl scuff
+scurry shove skid slam slash slog slosh slouch slump smear smudge snag snip snub sprawl spurt squash
+squirt stab stagger stash stomp stray streak strum stub swat swish tangle thrash throb toil tramp
+trek trickle trudge twang veer wallop wedge whack whiff whizz wink wrench yank

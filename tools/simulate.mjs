@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { createDictionary } from '../game/src/dictionary.js';
 import { WORD_LISTS } from '../game/src/wordForms.js';
 import { createPageGame } from '../game/src/pageGame.js';
-import { scoreWord, rankFor } from '../game/src/scoring.js';
+import { scoreWord } from '../game/src/scoring.js';
+import { canFillLines, notchesAfter } from '../game/src/pagePlanner.js';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -24,41 +25,6 @@ for (const { file, kind } of WORD_LISTS) texts[kind] = readFileSync(join(dataDir
 const dictionary = createDictionary(texts);
 
 const VOWELS = 'aeiou';
-const SHORT = dictionary.entries.filter((entry) => entry.word.length <= 4);
-
-/**
- * Whether `lines` more words fit on keys with `notches` left: fills them greedily with the short
- * word whose letters have the most notches to spare.
- */
-function canFill(notches, entries, used, lines) {
-  const left = Uint8Array.from(notches);
-  const taken = new Set(used);
-  for (let line = 0; line < lines; line += 1) {
-    let best = null;
-    let bestSpare = -Infinity;
-    for (const entry of SHORT) {
-      if (taken.has(entry.word)) continue;
-      let spare = 0;
-      let fits = true;
-      for (const index of entry.letters) {
-        if (left[index] < entry.counts[index]) {
-          fits = false;
-          break;
-        }
-        spare += left[index] - entry.counts[index];
-      }
-      const value = spare - entry.word.length * 4;
-      if (fits && value > bestSpare) {
-        best = entry;
-        bestSpare = value;
-      }
-    }
-    if (best === null) return false;
-    taken.add(best.word);
-    for (const index of best.letters) left[index] -= best.counts[index];
-  }
-  return true;
-}
 const vowelCost = (word) => [...word].filter((letter) => VOWELS.includes(letter)).length;
 
 /** Bots: each picks the next word from the typeable entries. */
@@ -82,9 +48,8 @@ const BOTS = {
       .sort((a, b) => b.score - a.score)
       .slice(0, 80);
     for (const { entry } of ranked) {
-      const after = Uint8Array.from(game.keyboard.notches);
-      for (const letter of entry.word) after[letter.charCodeAt(0) - 97] -= 1;
-      if (canFill(after, entries, new Set([...game.used, entry.word]), linesAfter)) return entry.word;
+      const after = notchesAfter(game.keyboard.notches, entry.word);
+      if (canFillLines(dictionary, after, new Set([...game.used, entry.word]), linesAfter)) return entry.word;
     }
     return ranked[ranked.length - 1].entry.word;
   },

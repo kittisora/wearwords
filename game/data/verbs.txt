@@ -43,3 +43,18 @@ tie tiptoe toss touch train transform travel tremble trot trust try tug tumble t
 undo* unite unlock unpack untie upset*+ urge use vanish visit wade wait wake* walk wander want warm
 wash waste watch water wave wear* weave* weep* weigh welcome whisper wiggle win* wink wipe wish
 wobble wonder work worry wrap wrestle wriggle write* yawn yell zoom
+# More everyday verbs.
+heal deny believe become* brag nibble peek pout prance slam snatch soar sulk swat swoop describe
+differ discuss excite govern locate populate represent require vary edit gobble munch sniffle cackle
+chirp tweet squawk moo neigh bleat pounce lurk dangle doodle fiddle giggle gurgle hiccup
+hobble huddle jiggle jostle meddle mingle muddle nestle nuzzle paddle prattle prickle rattle ruffle
+rumple sizzle snicker sparkle sprinkle squabble squiggle startle stifle straddle tingle topple
+twinkle waddle whimper whittle wrinkle yodel zigzag+ amble babble beckon blab bluff blurt bolster
+browse bustle cherish clamber clatter coax cower dabble dawdle dither falter fathom fidget flail
+flinch flounder fluster frazzle gallop gawk glimmer glisten gloat grapple grovel grumble guzzle
+haggle heave hoist hurtle jabber jeer jumble kindle lament linger loiter lumber lunge marvel
+meander mope mutter nudge ogle pester plod ponder prod prowl putter quiver ramble ransack rummage
+saunter scamper scavenge scoff scold scowl scurry scuttle shimmer shudder simmer skulk slither
+slouch slumber smolder smother snooze sputter squint squirm stammer stutter swagger swelter tamper
+teeter thrash throb totter tousle traipse trample tremble trudge tussle twiddle unfold unravel
+unwind* waver whine whinny wince wonder yearn

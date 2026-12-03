@@ -140,3 +140,31 @@ weight welcome wilderness will wish witness wonder world worry youth
 mom pop pal pup cub kit fawn foal colt lamb kid joey piglet duckling gosling owlet cygnet
 fig yam kiwi lime plum date nut pea bun jam pie tart roll scone crumpet waffle bagel taco burrito
 noodle dumpling lollipop sundae milkshake smoothie syrup gravy broth stew chowder curry
+# Short everyday nouns: the words a worn keyboard leans on most.
+ace ale amp ant ape arc ark art ash atom bay bee bib bird birth bog bone boy bud bun cab cob cod cog
+cot cub cur den dew din doe duo ear eel egg ego elk elm emu era eve ewe fad fee fin fir flu foe food
+gal gap gel gem gig gin gnu god gum gut guy hay hen hub hue hut imp inn ion jar jaw jay jig keg lab
+lad lid lip mass maw mob mug nib oaf oar oat ode ohm orb ore pal paw pea peg pen pew pig pod pub pug
+pun pup rag ram ray rib rig rim rod roe rum rut rye sac sap sir sod son soy spa sty sub sum tab tad
+tar tea tee tic tin toe ton tot toy tub urn van vat vet wad wig wit woe wok yak yam yew
+brow liver spine shin thigh fridge stair pork sauce wine beer burger dusk dirt thorn fern reed
+ridge iceberg mule mole slug lark beaver chipmunk boar stag monk nun devil saint troll ogre gang
+clan skirt torch sword banjo tuba tale loss soul rage glee bliss grief shame faith fate length
+middle whole opposite danger instant noun verb vowel syllable suffix molecule element quart quotient
+death front mouth ball stone plane sheet steel tone way wind glass lane alley lawn tide gale
+dune cove bay isle peak crag glen moor heath marsh pond creek spring delta gulf reef lagoon
+kettle teacup saucer goblet tumbler pitcher platter ladle spatula whisk colander grater sieve
+pantry larder cupboard mantel hearth chimney rafter beam plank board shingle gable turret
+hamlet village borough suburb plaza square market alley avenue boulevard lane highway bridge tunnel
+crayon marker eraser stapler ruler compass protractor notebook folder binder envelope stamp parcel
+scarf mitten beanie bonnet helmet visor apron overall poncho cloak shawl tunic vest robe
+sandal slipper clog moccasin loafer sneaker boot heel sole lace buckle strap
+piglet colt filly kid lamb cub pup kitten puppy chick duckling joey fawn foal leveret
+bison buffalo gazelle impala antelope zebra giraffe rhino hippo warthog meerkat lemur gibbon baboon
+gorilla chimpanzee orangutan sloth armadillo anteater opossum raccoon skunk weasel ferret mink
+stoat marten badger wombat platypus wallaby walrus manatee narwhal orca porpoise dolphin
+starfish jellyfish seahorse urchin anemone lobster shrimp prawn crayfish mussel oyster scallop
+sparrow finch thrush starling magpie blackbird bluebird cardinal oriole warbler wren lark swift
+swallow martin heron egret crane stork ibis pelican gannet puffin gull tern albatross penguin
+falcon kestrel osprey vulture condor buzzard owl parrot macaw cockatoo toucan hornbill peacock
+beetle ladybug firefly cricket locust cicada aphid termite flea tick mite gnat hornet bumblebee

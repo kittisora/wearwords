@@ -5,8 +5,11 @@ import { canAddLetter, createKeyboard, strikeWord, totalNotches, vowelNotches } 
 import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, typeableEntries } from './dictionary.js';
 import { plainScore, rankFor, scoreWord } from './scoring.js';
 import { PAGE_LINES, rollTypewriter } from './typewriterRoll.js';
+import { canFillLines, notchesAfter } from './pagePlanner.js';
 
 export const HINTS_PER_PAGE = 3;
+/** How many of the best-scoring words a hint checks, at most, for room to finish the page. */
+const HINT_CANDIDATES = 400;
 /** A page with all ten lines struck scores this many times its lines' sum. */
 export const FULL_PAGE_MULTIPLIER = 2;
 
@@ -108,26 +111,35 @@ export function createPageGame(dictionary, number) {
       const before = typeable.length;
       const cracked = strikeWord(keyboard, word);
       used.add(word);
-      lines.push({ word, score, stamp, cracked });
       game.typed = '';
       game.hint = null;
       typeable = typeableEntries(dictionary, keyboard.notches, used);
+      lines.push({ word, score, stamp, cracked, typeableBefore: before, typeableAfter: typeable.length });
       if (lines.length >= PAGE_LINES) game.end('full');
       else if (typeable.length === 0) game.end('stuck');
       return { ok: true, word, score, stamp, cracked, typeableBefore: before, typeableAfter: typeable.length, over: game.over };
     },
 
     /**
-     * A nudge toward one of the best words still typeable: its first and last letters and its
-     * length. Uses one of the page's hints; the same hint shows again until a word is struck.
+     * A nudge toward one of the best words still typeable that leaves room to fill the rest of
+     * the page: its first and last letters and its length. Uses one of the page's hints; the same
+     * hint shows again until a word is struck.
      */
     takeHint() {
       if (game.hint) return game.hint;
       if (game.hintsLeft === 0 || game.over || typeable.length === 0) return null;
-      const ranked = [...typeable].sort((a, b) => plainScore(b.word, keyboard.gold) - plainScore(a.word, keyboard.gold) || (a.word < b.word ? -1 : 1));
-      const pool = ranked.slice(0, 6);
-      const choice = pool[(lines.length * 7 + game.hintsLeft) % pool.length];
-      const word = choice.word;
+      const stamp = game.currentStamp;
+      const ranked = typeable
+        .map((entry) => ({ word: entry.word, score: scoreWord(entry.word, keyboard.gold, stamp).total }))
+        .sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1));
+      const linesAfter = PAGE_LINES - lines.length - 1;
+      const safe = [];
+      for (const candidate of ranked.slice(0, HINT_CANDIDATES)) {
+        if (canFillLines(dictionary, notchesAfter(keyboard.notches, candidate.word), new Set([...used, candidate.word]), linesAfter)) safe.push(candidate);
+        if (safe.length === 4) break;
+      }
+      const pool = safe.length > 0 ? safe : ranked.slice(0, 4);
+      const word = pool[(lines.length + game.hintsLeft) % pool.length].word;
       const pattern = word.split('').map((letter, index) => (index === 0 || index === word.length - 1 ? letter.toUpperCase() : '_')).join(' ');
       game.hintsLeft -= 1;
       game.hint = { word, pattern, length: word.length };

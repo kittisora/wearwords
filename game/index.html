@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wearwords — a word game on a typewriter that wears out</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage" aria-label="Wearwords">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-name" aria-label="Wearwords">WEAR<em>WORDS</em></span>
+      <span class="brand-tag">every letter you type wears down its key</span>
+    </div>
+    <div class="machine-tag" id="machine-tag">Typewriter No. 0000</div>
+    <div class="top-stats">
+      <div class="stat"><span class="stat-label">Line</span><b id="stat-line">1/10</b></div>
+      <div class="stat"><span class="stat-label">Score</span><b id="stat-score">0</b></div>
+    </div>
+    <div class="top-buttons">
+      <button type="button" class="chip-button" id="button-help" title="How to play (?)">? How to play</button>
+      <button type="button" class="chip-button icon" id="button-sound" title="Sound on or off">♪</button>
+      <button type="button" class="chip-button icon" id="button-menu" title="Menu (Esc)">☰</button>
+    </div>
+  </header>
+
+  <aside id="rules-card" class="card" aria-label="How to play"></aside>
+
+  <main id="paper" aria-label="The page">
+    <div class="paper-head">
+      <span id="paper-title">Page of typewriter No. 0000</span>
+      <span class="paper-bonus" id="paper-bonus">Fill all 10 lines: page ×2</span>
+    </div>
+    <ol id="paper-lines"></ol>
+  </main>
+
+  <aside id="side-card" class="card" aria-label="Last strike and words left">
+    <section class="strike-report" id="strike-report"></section>
+    <section class="meter" id="meter"></section>
+  </aside>
+
+  <section id="typewriter" aria-label="Typewriter keyboard">
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    <div class="machine-left">
+      <button type="button" class="tool-button" id="button-erase">⌫ Erase <small>Backspace</small></button>
+      <button type="button" class="tool-button" id="button-hint">✎ Hint <small id="hint-count">3 left · Tab</small></button>
+      <button type="button" class="tool-button quiet" id="button-pull">Pull the page out</button>
+    </div>
+    <div id="keyboard" class="keyboard"></div>
+    <button type="button" id="button-strike" class="return-lever">
+      <span class="lever-arm"></span>
+      <span class="lever-label">STRIKE<small>Enter ⏎</small></span>
+    </button>
+  </section>
+
+  <div id="overlay" class="overlay" hidden></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
