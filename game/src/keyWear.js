@@ -1,8 +1,7 @@
 // The twist: a typewriter whose keys wear out. Every key starts with a few notches; each letter
-// struck files one off, and a key with none left is cracked for the rest of the manuscript: it
-// only prints ghosts (ghostPrint.js). Between pages the worn keys are mended back to their
-// starting notches, but a cracked key stays cracked. Gold keys wear the same way but double any
-// word that uses them.
+// struck files one off, and a key with none left is cracked for the rest of the page: it only
+// prints ghosts (ghostPrint.js). Between pages the repairman mends every key, but one that
+// cracked comes back a notch short for the rest of the manuscript.
 import { letterIndex } from './dictionary.js';
 
 export const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
@@ -11,15 +10,14 @@ export const VOWEL_LETTERS = 'aeiou';
 export const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
 /**
- * A fresh keyboard: `notches` is 26 starting counts, `gold` the letters on gold keys. `full` keeps
- * the machine's own counts, `start` each key's notches this page (lower once a key is scarred).
+ * A fresh keyboard from 26 starting counts. `full` keeps the machine's own counts, `start` each
+ * key's notches this page (lower once a key is scarred), `notches` what is left now.
  */
-export function createKeyboard(notches, gold) {
+export function createKeyboard(notches) {
   return {
     full: Uint8Array.from(notches),
     start: Uint8Array.from(notches),
     notches: Uint8Array.from(notches),
-    gold: new Set(gold),
   };
 }
 

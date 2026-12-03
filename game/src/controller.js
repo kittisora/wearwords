@@ -22,6 +22,7 @@ const VERDICT_DELAY_MS = 1200;
 
 const byId = (id) => document.getElementById(id);
 const upper = (letters) => letters.map((letter) => letter.toUpperCase()).join(' ');
+const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** A typewriter number nobody chose: 1 to MAX_TYPEWRITER. */
 export function randomTypewriter() {
@@ -44,29 +45,35 @@ export function createController(dictionary, audio) {
 
   const keyboardView = createKeyboardView(byId('keyboard'), (letter) => act({ type: 'letter', letter }));
   const pageView = createPageView(byId('carbon-line'), byId('paper-lines'));
-  const panel = createSidePanel(byId('editor-card'), byId('meter-card'), byId('strike-card'));
+  const panel = createSidePanel(byId('editor-card'), byId('meter-card'), byId('rules-card'));
 
   // ---- painting ----
 
-  /** The pencil note under the line being typed when nothing has just happened. */
+  /**
+   * The pencil note under the line being typed when nothing has just happened. While a word is
+   * being typed it says, before the strike, what the strike would do: whether the word is good,
+   * what it scores, which keys it would crack, and how many words the keyboard could still type.
+   */
   function idleNote() {
     const page = manuscript.page;
     if (page.over) return { kind: '', text: 'This page is finished.' };
-    if (page.hint) return { kind: 'tip', text: `Hint: ${page.hint.pattern} (${page.hint.length} letters${page.hint.ghosts ? `, ${page.hint.ghosts} ghost${page.hint.ghosts === 1 ? '' : 's'}` : ''})` };
-    const preview = page.preview();
+    if (page.hint) return { kind: 'tip', text: `Hint: ${page.hint.pattern} (${page.hint.length} letters${page.hint.ghosts ? `, ${plural(page.hint.ghosts, 'ghost')}` : ''})` };
     if (page.typed.length === 0) {
-      const stamp = page.currentStamp;
       const offered = ghostsOffered(page.above, manuscript.keyboard.notches);
-      if (stamp) return { kind: 'tip', text: `Stamp on this line: ${stamp.label} doubles it.` };
-      if (offered.length > 0) return { kind: 'tip', text: `Pale letters show where cracked ${upper(offered)} can still print as ghosts.` };
+      if (offered.length > 0) return { kind: 'tip', text: `Cracked ${upper(offered)} can still print as ghosts, in the dashed boxes under their twins.` };
       return { kind: 'tip', text: 'Type a word. Every letter files a notch off its key.' };
     }
+    const preview = page.preview();
+    const word = page.typed.toUpperCase();
     if (!preview) return { kind: 'tip', text: `Keep typing: words need ${MIN_WORD_LENGTH}+ letters.` };
-    const extras = [];
-    if (preview.ghosts > 0) extras.push(`${preview.ghosts} ghost${preview.ghosts === 1 ? '' : 's'} free`);
-    if (preview.goldLetters.length > 0) extras.push(`gold ×${2 ** preview.goldLetters.length}`);
-    if (preview.stampMet) extras.push('stamp ×2');
-    return { kind: 'tip', text: `${page.typed.toUpperCase()} would score ${formatNumber(preview.total)}${extras.length ? ` (${extras.join(', ')})` : ''}. Enter strikes.` };
+    if (preview.inked === 0) return { kind: 'warn', text: `${word} is all ghosts: a word must strike at least one live key.` };
+    if (manuscript.used.has(page.typed)) return { kind: 'warn', text: `${word} is already in the manuscript.` };
+    if (!preview.known) return { kind: 'tip', text: `${word}… not a word yet. As a word it would score ${preview.sum}.` };
+    const parts = [`✓ ${word} scores ${preview.sum}`];
+    if (preview.ghosts > 0) parts.push(`${plural(preview.ghosts, 'ghost')} free`);
+    if (preview.cracks.length > 0) parts.push(`cracks ${upper(preview.cracks)}`);
+    parts.push(`${formatNumber(preview.leaves)} words left`);
+    return { kind: preview.cracks.length > 0 ? 'warn' : 'good', text: parts.join(' · ') };
   }
 
   function paint() {
@@ -77,8 +84,7 @@ export function createController(dictionary, audio) {
     panel.update(manuscript);
     renderPageTrack(byId('page-track'), manuscript);
     const number = String(manuscript.machine.number).padStart(4, '0');
-    const gold = [...manuscript.keyboard.gold].map((letter) => letter.toUpperCase()).join(' ');
-    byId('paper-title').textContent = `Page ${page.pageIndex + 1} of ${manuscript.pageCount} · No. ${number} · gold ${gold}`;
+    byId('paper-title').textContent = `Page ${page.pageIndex + 1} of ${manuscript.pageCount} · Typewriter No. ${number}`;
     const bonus = byId('paper-bonus');
     const full = page.endReason === 'full';
     bonus.textContent = full ? 'FULL PAGE ×2!' : `${PAGE_LINES} lines filled: page ×2`;
@@ -233,15 +239,16 @@ export function createController(dictionary, audio) {
     audio.strike();
     pulseClass(strikeButton, 'pulled', 260);
     const { score } = result;
-    const ghosts = result.ghostCount > 0 ? ` with ${result.ghostCount} ghost${result.ghostCount === 1 ? '' : 's'}` : '';
+    const ghosts = result.ghostCount > 0 ? ` with ${plural(result.ghostCount, 'ghost')}` : '';
+    const left = `${formatNumber(result.typeableAfter)} words left`;
     if (result.cracked.length > 0) {
       audio.crack();
       for (const letter of result.cracked) keyboardView.pulse(letter, 'snapped');
-      message = { kind: 'warn', text: `+${formatNumber(score.total)}${ghosts}. SNAP! ${upper(result.cracked)} cracked: ghosts only from now on.` };
+      message = { kind: 'warn', text: `+${formatNumber(score.total)}${ghosts}. SNAP! ${upper(result.cracked)} cracked: ghosts only now. ${left}.` };
     } else {
-      message = { kind: 'good', text: `+${formatNumber(score.total)} for ${result.word.toUpperCase()}${ghosts}.` };
+      message = { kind: 'good', text: `+${formatNumber(score.total)} for ${result.word.toUpperCase()}${ghosts}. ${left}.` };
     }
-    if (score.multiplier > 1) audio.chime(Math.log2(score.multiplier) + 1);
+    if (score.inked >= 7) audio.chime(score.inked - 5);
     if (manuscript.page.over) finishPage(VERDICT_DELAY_MS);
     else paint();
   }

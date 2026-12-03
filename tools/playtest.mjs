@@ -20,7 +20,7 @@ const pause = (ms) => new Promise((wait) => setTimeout(wait, ms));
 const PAGES = [
   ['cathedral', 'bothering', 'chorusing', 'jellyfish', 'belly', 'jelly', 'teddy', 'exam', 'swamp', 'soap'],
   ['shower', 'flower', 'gathering', 'perching', 'lurching', 'marching', 'chimp', 'dizzy', 'bibs', 'kids'],
-  ['chunky', 'bomb', 'daughters', 'damp', 'jazzy', 'pack', 'fact', 'valid', 'flip', 'limb'],
+  ['chunky', 'bomb', 'daughters', 'damp', 'jazzy', 'pack', 'fact', 'valid', 'faxing', 'bind'],
 ];
 
 const KEYS = {
@@ -90,14 +90,17 @@ await chrome.waitFor(`document.querySelector('.big-button') !== null`);
 await expect('the title sheet shows the rules and the ghost twist', async () => (await text('.howto')).includes('Cracked keys print ghosts'));
 await press('Enter');
 await expect('Enter rolls in page 1', async () => !(await overlayShown()) && (await text('#page-track')).includes('PAGE 1'));
-await expect('the editor wants 500 for page 1', async () => (await text('#editor-card')).includes('500'));
+await expect('the editor wants 300 for page 1', async () => (await text('#editor-card')).includes('300'));
+await expect('the rules sit beside the page', async () => (await text('#rules-card')).includes('How it works'));
 
-await typeText('cathedral');
+await typeText('cathedr');
+await expect('an unfinished word is not a word yet', async () => (await note()).includes('not a word yet'));
+await typeText('al');
 await expect('the line shows the typed word', async () => (await typedLine()) === 'CATHEDRAL');
-await expect('the pencil note previews the score', async () => (await note()).includes('would score 324'));
+await expect('the pencil note previews the score and the words left', async () => (await note()).includes('CATHEDRAL scores 9 × 9 = 81') && (await note()).includes('words left'));
 await press('Enter');
-await expect('CATHEDRAL scores 324 (gold H and R)', async () => (await text('#stat-score')) === '324');
-await expect('the strike card names the word', async () => (await text('.strike-word')) === 'CATHEDRAL');
+await expect('CATHEDRAL scores 81', async () => (await text('#stat-score')) === '81');
+await expect('the struck line shows its score in the margin', async () => (await text('.line.struck .line-points')) === '81');
 
 await typeText('xq');
 await press('Enter');
@@ -113,7 +116,7 @@ await expect('erasing empties the line', async () => (await typedLine()) === '')
 
 for (const letter of 'bothering') await click(`.key[data-letter="${letter}"]`);
 await click('#button-strike');
-await expect('BOTHERING typed with the mouse and struck with the lever', async () => (await text('#stat-score')) === '648');
+await expect('BOTHERING typed with the mouse and struck with the lever', async () => (await text('#stat-score')) === '162');
 
 await press('Tab');
 await expect('Tab shows a hint on the page', async () => (await note()).startsWith('Hint:'));
@@ -127,8 +130,12 @@ await expect('? shows the rules', async () => (await text('.howto')).includes('B
 await press('Enter');
 await expect('Enter returns to the page', async () => !(await overlayShown()));
 
-await strikeAll(['chorusing', 'jellyfish']);
+await strikeAll(['chorusing']);
+await typeText('jellyfish');
+await expect('the preview warns which keys JELLYFISH would crack', async () => (await note()).includes('cracks E L I H'));
+await press('Enter');
 await expect('JELLYFISH cracked keys on the keyboard', async () => (await count('.key.cracked')) >= 4);
+await expect('its line is tagged with the keys it snapped', async () => (await text('.line.struck .tag.snap')).includes('SNAP'));
 await typeText('belly');
 await expect('BELLY prints ghosts under JELLYFISH', async () => (await count('.line.current .cell.ghost')) === 3);
 await expect('the cracked keys the line above offers glow as ghost keys', async () => (await count('.key.ghostable')) >= 3);
@@ -139,7 +146,7 @@ await expect('the editor accepts page 1', async () => (await text('.verdict-stam
 await expect('the verdict lists the keys coming back scarred', async () => (await count('.repair-keys .key')) > 0);
 await press('Enter');
 await expect('Enter rolls in page 2 under the last line of page 1', async () => !(await overlayShown()) && (await text('#carbon-line')).includes('SOAP'));
-await expect('page 1 is ticked on the track and page 2 wants 900', async () => (await text('#page-track')).includes('✓') && (await text('#editor-card')).includes('900'));
+await expect('page 1 is ticked on the track and page 2 wants 350', async () => (await text('#page-track')).includes('✓') && (await text('#editor-card')).includes('350'));
 
 await strikeAll(PAGES[1].slice(0, 5));
 await typeText('marching');
@@ -164,7 +171,7 @@ await expect('the slide button brings it back', async () => (await firstColumn()
 await strikeAll(PAGES[2].slice(8));
 await chrome.waitFor(`document.querySelector('.lastsheet') !== null`, 4000);
 await expect('three accepted pages publish the manuscript', async () => (await text('.last-stamp')) === 'PUBLISHED');
-await expect('the manuscript totals 5,764', async () => (await text('.last-total')).startsWith('5,764'));
+await expect('the manuscript totals 1,584', async () => (await text('.last-total')).startsWith('1,584'));
 await expect('the last sheet gives a title', async () => (await text('.rank-stamp')) === 'Novelist');
 
 await press('r');

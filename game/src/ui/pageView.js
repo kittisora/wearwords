@@ -9,12 +9,15 @@ import { PAGE_LINES } from '../typewriterRoll.js';
 import { createRandom, hashString } from '../random.js';
 import { element, formatNumber } from './dom.js';
 
-/** A stamp element for `stamp`, in its state: 'waiting', 'active', 'met' or 'missed'. */
-export function stampElement(stamp, state) {
-  const label = state === 'met' ? `${stamp.label} ×2 ✓` : `${stamp.label} ×2`;
-  const node = element('span', `stamp ${state === 'waiting' ? '' : state}`.trim(), label);
-  node.title = `Stamp: ${stamp.detail}. Meet it to double this line.`;
-  return node;
+/**
+ * The small tags in the margin of a struck line: how many of its letters printed as ghosts, and
+ * which keys it cracked.
+ */
+function lineTags(line) {
+  const tags = [];
+  if (line.ghostCount > 0) tags.push(element('span', 'tag ghosts', `${line.ghostCount} ghost${line.ghostCount === 1 ? '' : 's'}`));
+  if (line.cracked.length > 0) tags.push(element('span', 'tag snap', `SNAP ${line.cracked.map((letter) => letter.toUpperCase()).join(' ')}`));
+  return tags;
 }
 
 /**
@@ -86,7 +89,6 @@ export function createPageView(carbonNode, list) {
 
       rows.forEach((row, index) => {
         const [, cells, extra, points, noteNode] = row.children;
-        const stamp = page.stamps.get(index) ?? null;
         const struck = page.lines[index];
         const isCurrent = !page.over && index === page.lines.length;
         row.className = `line${isCurrent ? ' current' : ''}${struck ? ' struck' : ''}${!struck && !isCurrent ? ' future' : ''}`;
@@ -96,7 +98,7 @@ export function createPageView(carbonNode, list) {
         noteNode.className = 'line-note';
         if (struck) {
           fillCells(cells, struck.placed, { offset: struck.offset, ghosts: struck.ghosts, salt: `${page.pageIndex}:${index}` });
-          if (stamp) extra.append(stampElement(stamp, struck.score.stampMet ? 'met' : 'missed'));
+          extra.append(...lineTags(struck));
           points.textContent = formatNumber(struck.score.total);
           if (index >= shownLines) row.classList.add('struck-new');
         } else if (isCurrent) {
@@ -105,14 +107,12 @@ export function createPageView(carbonNode, list) {
           const shown = fillCells(cells, placed.padEnd(COLUMNS, ' ').slice(0, COLUMNS), { offset: page.offset, ghosts: page.typedGhosts, salt: 'typing', slots });
           const caretColumn = page.offset + page.typed.length;
           if (caretColumn < COLUMNS) shown[caretColumn].classList.add('caret');
-          if (stamp) extra.append(stampElement(stamp, 'active'));
           if (note) {
             noteNode.className = `line-note ${note.kind ?? ''}`.trim();
             noteNode.textContent = note.text;
           }
         } else {
           fillCells(cells, ' '.repeat(COLUMNS));
-          if (stamp) extra.append(stampElement(stamp, 'waiting'));
         }
       });
       shownLines = page.lines.length;

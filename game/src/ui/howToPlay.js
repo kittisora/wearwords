@@ -11,10 +11,10 @@ import { QUOTAS } from '../manuscript.js';
 /** The keycaps of the name, wearing down letter by letter until the last one cracks. */
 const LOGO_WEAR = [3, 3, 3, 2, 2, 2, 1, 1, 0];
 
-function keycap(letter, left, { start = 3, pending = 0, gold = false, ghostable = false } = {}) {
+function keycap(letter, left, { start = 3, pending = 0, ghostable = false } = {}) {
   const key = createKeyElement(letter, null);
   key.tabIndex = -1;
-  paintKey(key, { left, start, pending, gold, ghostable });
+  paintKey(key, { left, start, pending, ghostable });
   return key;
 }
 
@@ -65,7 +65,7 @@ const RULES = [
 export function renderHowToPlay(overlay, { number, best, playing, onStart }) {
   const sheet = element('div', 'sheet howto');
   const logo = element('div', 'logo-keys');
-  [...'wearwords'].forEach((letter, index) => logo.append(keycap(letter, LOGO_WEAR[index], { gold: index === 4 })));
+  [...'wearwords'].forEach((letter, index) => logo.append(keycap(letter, LOGO_WEAR[index])));
   sheet.append(logo);
 
   const tagline = element('p', 'howto-tagline');
@@ -84,7 +84,7 @@ export function renderHowToPlay(overlay, { number, best, playing, onStart }) {
   sheet.append(grid);
 
   const tip = element('div', 'howto-tip');
-  tip.innerHTML = 'Score = <b>inked letters × inked letters</b> · gold key <b>×2</b> · red stamp <b>×2</b> · full page <b>×2</b>';
+  tip.innerHTML = 'A word scores <b>inked letters × inked letters</b> (ghosts score 0) · all ten lines full: <b>page ×2</b>';
   sheet.append(tip);
 
   const foot = element('div', 'howto-foot');

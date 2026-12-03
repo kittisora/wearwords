@@ -5,7 +5,7 @@
 // player pulls the sheet out. The manuscript (manuscript.js) strings three pages together.
 import { canAddLetter, isCracked, strikeWord, totalNotches, vowelNotches } from './keyWear.js';
 import { MAX_WORD_LENGTH, MIN_WORD_LENGTH, typeableEntries } from './dictionary.js';
-import { plainScore, scoreWord } from './scoring.js';
+import { scoreWord } from './scoring.js';
 import { PAGE_LINES } from './typewriterRoll.js';
 import { canFillLines, notchesAfter } from './pagePlanner.js';
 import { COLUMNS, fitsAt, ghostMask, nearestFit, placeWord } from './ghostPrint.js';
@@ -39,13 +39,11 @@ export const REFUSALS = {
  * A new page. `keyboard` and `used` belong to the whole manuscript; `above` is the line printed
  * just above this page's first line (the last line of the page before, or a blank line).
  */
-export function createPage({ dictionary, keyboard, machine, pageIndex, above, used }) {
-  const stamps = machine.pageStamps[pageIndex];
+export function createPage({ dictionary, keyboard, pageIndex, above, used }) {
   const lines = [];
   let typeable = typeableEntries(dictionary, keyboard.notches, used, above);
   const page = {
     pageIndex,
-    stamps,
     carbon: above,
     lines,
     typed: '',
@@ -69,11 +67,6 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
     /** The line being typed: 0 to 9. */
     get lineIndex() {
       return lines.length;
-    },
-
-    /** The stamp on the line being typed, or null. */
-    get currentStamp() {
-      return stamps.get(lines.length) ?? null;
     },
 
     /** The sum of the lines struck so far. */
@@ -137,11 +130,21 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
       return { ok: true };
     },
 
-    /** What striking the typed word would score, for the live preview beside the line. */
+    /**
+     * What striking the typed word would do, for the live preview under the line: its score, the
+     * keys it would crack, and how many words the keyboard could still type after it.
+     */
     preview() {
-      if (page.typed.length < MIN_WORD_LENGTH) return null;
+      const word = page.typed;
+      if (word.length < MIN_WORD_LENGTH) return null;
       const ghosts = page.typedGhosts.filter(Boolean).length;
-      return { ...scoreWord(page.typed, keyboard.gold, page.currentStamp, ghosts), ghosts };
+      const after = notchesAfter(keyboard.notches, word);
+      const cracks = [...new Set(word)].filter((letter) => {
+        const index = letter.charCodeAt(0) - 97;
+        return keyboard.notches[index] > 0 && after[index] === 0;
+      });
+      const leaves = typeableEntries(dictionary, after, new Set([...used, word]), placeWord(word, page.offset)).length;
+      return { ...scoreWord(word, ghosts), cracks, leaves, known: dictionary.has(word) && !used.has(word) };
     },
 
     /**
@@ -158,13 +161,12 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
       const ghostCount = ghosts.filter(Boolean).length;
       if (ghostCount === word.length) return { ok: false, reason: 'allGhost', word, message: REFUSALS.allGhost() };
 
-      const stamp = page.currentStamp;
-      const score = scoreWord(word, keyboard.gold, stamp, ghostCount);
+      const score = scoreWord(word, ghostCount);
       const before = typeable.length;
       const placed = placeWord(word, page.offset);
       const cracked = strikeWord(keyboard, word);
       used.add(word);
-      const line = { word, offset: page.offset, placed, ghosts, ghostCount, score, stamp, cracked, typeableBefore: before, typeableAfter: 0 };
+      const line = { word, offset: page.offset, placed, ghosts, ghostCount, score, cracked, typeableBefore: before, typeableAfter: 0 };
       lines.push(line);
       page.typed = '';
       page.offset = 0;
@@ -173,7 +175,7 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
       line.typeableAfter = typeable.length;
       if (lines.length >= PAGE_LINES) page.end('full');
       else if (typeable.length === 0) page.end('stuck');
-      return { ok: true, word, score, stamp, cracked, ghostCount, typeableBefore: before, typeableAfter: typeable.length, over: page.over };
+      return { ok: true, word, score, cracked, ghostCount, typeableBefore: before, typeableAfter: typeable.length, over: page.over };
     },
 
     /** The score `word` would make on this line, placed where it best fits, or null. */
@@ -181,7 +183,7 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
       const offset = nearestFit(word, page.above, keyboard.notches, 0);
       if (offset === -1) return null;
       const ghosts = ghostMask(word, keyboard.notches).filter(Boolean).length;
-      return { offset, ghosts, total: scoreWord(word, keyboard.gold, page.currentStamp, ghosts).total };
+      return { offset, ghosts, total: scoreWord(word, ghosts).total };
     },
 
     /**
@@ -210,18 +212,14 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
       return page.hint;
     },
 
-    /** The best word the keyboard could still type here (by its plain score), or null. */
+    /** The best-scoring word the keyboard could still type on this line, or null. */
     bestTypeable() {
       let best = null;
-      let bestScore = -1;
       for (const entry of typeable) {
-        const score = plainScore(entry.word, keyboard.gold);
-        if (score > bestScore) {
-          best = entry.word;
-          bestScore = score;
-        }
+        const scored = page.scoreIfTyped(entry.word);
+        if (scored && (best === null || scored.total > best.score)) best = { word: entry.word, score: scored.total };
       }
-      return best === null ? null : { word: best, score: bestScore };
+      return best;
     },
 
     /** The words the keyboard can still type on this line. */
@@ -245,14 +243,12 @@ export function createPage({ dictionary, keyboard, machine, pageIndex, above, us
         total: page.total,
         linesTotal: page.linesTotal,
         fullPage: page.endReason === 'full',
-        lines: lines.map((line) => ({ word: line.word, placed: line.placed, ghosts: line.ghosts, total: line.score.total, stamp: line.stamp, stampMet: line.score.stampMet })),
+        lines: lines.map((line) => ({ word: line.word, placed: line.placed, ghosts: line.ghosts, total: line.score.total })),
         best,
         cracked: lines.flatMap((line) => line.cracked),
         ghostLetters: lines.reduce((sum, line) => sum + line.ghostCount, 0),
         notchesLeft: totalNotches(keyboard),
         vowelNotchesLeft: vowelNotches(keyboard),
-        stampsMet: lines.filter((line) => line.score.stampMet).length,
-        stampsTotal: stamps.size,
         typeableLeft: typeable.length,
         missed: page.endReason === 'full' ? null : page.bestTypeable(),
         endReason: page.endReason,

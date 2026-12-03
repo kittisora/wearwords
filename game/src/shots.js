@@ -1,5 +1,5 @@
 // The screenshot scenes behind ?shot=<name>. Each one plays a real manuscript forward through the
-// controller, the same calls a player's keys make, on typewriter No. 9 (gold H and R), so every
+// controller, the same calls a player's keys make, on typewriter No. 9, so every
 // frame is the game's own rules and drawing:
 //   howto   the title sheet with the rules, over a fresh manuscript
 //   play    page 2, line 6: MARCHING slid under LURCHING, five of its letters printing as ghosts
@@ -10,7 +10,7 @@ const NUMBER = 9;
 const PAGES = [
   ['cathedral', 'bothering', 'chorusing', 'jellyfish', 'belly', 'jelly', 'teddy', 'exam', 'swamp', 'soap'],
   ['shower', 'flower', 'gathering', 'perching', 'lurching', 'marching', 'chimp', 'dizzy', 'bibs', 'kids'],
-  ['chunky', 'bomb', 'daughters', 'damp', 'jazzy', 'pack', 'fact', 'valid', 'flip', 'limb'],
+  ['chunky', 'bomb', 'daughters', 'damp', 'jazzy', 'pack', 'fact', 'valid', 'faxing', 'bind'],
 ];
 
 function typeWord(controller, word) {

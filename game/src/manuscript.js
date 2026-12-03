@@ -10,7 +10,7 @@ import { BLANK_LINE } from './ghostPrint.js';
 import { rankFor } from './scoring.js';
 
 /** What the editor wants from each page: its score, full-page bonus included. */
-export const QUOTAS = [500, 900, 1200];
+export const QUOTAS = [300, 350, 400];
 
 /**
  * A new manuscript on typewriter `number`. Its `state` is 'typing' while a page is open, then
@@ -19,12 +19,12 @@ export const QUOTAS = [500, 900, 1200];
  */
 export function createManuscript(dictionary, number) {
   const machine = rollTypewriter(number);
-  const keyboard = createKeyboard(machine.notches, machine.gold);
+  const keyboard = createKeyboard(machine.notches);
   const used = new Set();
   const finished = [];
   /** Words still typeable after every line, page by page: the meter's sparkline. */
   const history = [];
-  let page = createPage({ dictionary, keyboard, machine, pageIndex: 0, above: BLANK_LINE, used });
+  let page = createPage({ dictionary, keyboard, pageIndex: 0, above: BLANK_LINE, used });
   history.push({ pageIndex: 0, count: page.typeableCount });
 
   const manuscript = {
@@ -112,7 +112,7 @@ export function createManuscript(dictionary, number) {
       if (manuscript.state !== 'accepted') return null;
       const lastLine = page.lines.length > 0 ? page.lines[page.lines.length - 1].placed : page.carbon;
       manuscript.scarred = mendKeys(keyboard);
-      page = createPage({ dictionary, keyboard, machine, pageIndex: page.pageIndex + 1, above: lastLine, used });
+      page = createPage({ dictionary, keyboard, pageIndex: page.pageIndex + 1, above: lastLine, used });
       history.push({ pageIndex: page.pageIndex, count: page.typeableCount });
       manuscript.state = 'typing';
       if (page.typeableCount === 0) {

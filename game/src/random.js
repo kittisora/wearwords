@@ -1,5 +1,5 @@
 // A small seeded random generator (mulberry32), so a typewriter number always rolls the same
-// keyboard, gold keys and stamps, and a screenshot scene is the same every time it is staged.
+// keyboard, and a screenshot scene is the same every time it is staged.
 
 /** A generator of floats in [0, 1) from a 32-bit seed. */
 export function createRandom(seed) {

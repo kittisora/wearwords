@@ -1,8 +1,8 @@
 // The typewriter's keyboard on screen: three staggered rows of round keycaps, each showing its
 // letter and a pip for every notch it has left (a scarred pip for each notch lost to an earlier
 // crack). Keys glow where the line being typed will wear them, turn orange on their last notch,
-// crack when they run out, glow blue when the line above offers their letter as a ghost, and
-// shine gold when gold.
+// crack when they run out, and glow blue when the line above offers their cracked letter as a
+// ghost.
 import { KEY_ROWS } from '../keyWear.js';
 import { letterIndex } from '../dictionary.js';
 import { element, pulseClass } from './dom.js';
@@ -19,7 +19,7 @@ export function createKeyElement(letter, onPress) {
   key.setAttribute('aria-label', `${letter.toUpperCase()} key`);
   const cap = element('span', 'cap');
   cap.append(element('span', 'glyph', letter.toUpperCase()), element('span', 'pips'));
-  key.append(cap, element('span', 'crack-label', 'CRACKED'));
+  key.append(cap, element('span', 'crack-label', 'GHOST ↑'));
   if (onPress) key.addEventListener('mousedown', (event) => {
     event.preventDefault();
     onPress(letter);
@@ -29,10 +29,10 @@ export function createKeyElement(letter, onPress) {
 
 /**
  * Draws one keycap's wear: `left` notches remain of `start` this page (of `full` before any scar),
- * `pending` of them are about to be spent by the line being typed, and `gold` marks a gold key.
- * A cracked key says whether the line above offers its letter as a ghost (`ghostable`).
+ * and `pending` of them are about to be spent by the line being typed. A cracked key whose letter
+ * the line above offers as a ghost (`ghostable`) glows blue and says so.
  */
-export function paintKey(key, { left, start, full = start, pending = 0, gold = false, ghostable = false }) {
+export function paintKey(key, { left, start, full = start, pending = 0, ghostable = false }) {
   const pips = key.querySelector('.pips');
   const count = Math.max(full, left);
   if (pips.childElementCount !== count) pips.replaceChildren(...Array.from({ length: count }, () => element('i')));
@@ -45,15 +45,8 @@ export function paintKey(key, { left, start, full = start, pending = 0, gold = f
   key.classList.toggle('ghostable', cracked && ghostable);
   key.classList.toggle('last', left === 1);
   key.classList.toggle('pending', pending > 0 && left > 0);
-  key.classList.toggle('gold', gold && !cracked);
-  key.querySelector('.crack-label').textContent = ghostable ? 'GHOST ↑' : 'CRACKED';
-  let tag = key.querySelector('.gold-tag');
-  if (gold && !cracked && !tag) {
-    tag = element('span', 'gold-tag', '×2');
-    key.append(tag);
-  } else if ((!gold || cracked) && tag) tag.remove();
   const state = cracked ? `cracked${ghostable ? ', can print a ghost under the line above' : ''}` : `${left} notch${left === 1 ? '' : 'es'} left`;
-  key.setAttribute('aria-label', `${key.dataset.letter.toUpperCase()} key, ${state}${gold ? ', gold' : ''}`);
+  key.setAttribute('aria-label', `${key.dataset.letter.toUpperCase()} key, ${state}`);
 }
 
 /** The keyboard view inside `container`; `onPress(letter)` fires on a click. */
@@ -86,7 +79,6 @@ export function createKeyboardView(container, onPress) {
           start: keyboard.start[index],
           full: keyboard.full[index],
           pending,
-          gold: keyboard.gold.has(letter),
           ghostable: above.includes(letter),
         });
       }

@@ -33,7 +33,8 @@ export function drawSparkline(history, { width, height, pages, linesPerPage, top
     label.textContent = `PAGE ${page + 1}`;
     svg.append(label);
   }
-  for (const level of [10, 100, 1000, 10000]) {
+  // A grid line every other power of ten: closer ones crowd a short chart.
+  for (const level of [10, 1000]) {
     if (level > top) break;
     const y = yOf(level);
     svg.append(svgNode('line', { x1: pad.left, x2: pad.left + plotWidth, y1: y, y2: y, class: 'spark-grid' }));
