@@ -16,7 +16,7 @@ import { element, formatNumber } from './dom.js';
 function lineTags(line) {
   const tags = [];
   if (line.ghostCount > 0) tags.push(element('span', 'tag ghosts', `${line.ghostCount} ghost${line.ghostCount === 1 ? '' : 's'}`));
-  if (line.cracked.length > 0) tags.push(element('span', 'tag snap', `SNAP ${line.cracked.map((letter) => letter.toUpperCase()).join(' ')}`));
+  if (line.cracked.length > 0) tags.push(element('span', 'tag snap', `cracked ${line.cracked.map((letter) => letter.toUpperCase()).join(' ')}`));
   return tags;
 }
 
@@ -74,7 +74,7 @@ export function createPageView(carbonNode, list) {
   return {
     /**
      * Repaints the page from `page` on `keyboard`; `note` is the pencil note for the line being
-     * typed ({ kind, text } or null).
+     * typed ({ kind, text, details: a few smaller lines under it } or null).
      */
     update(page, keyboard, note) {
       if (page.pageIndex !== shownPage) {
@@ -109,7 +109,8 @@ export function createPageView(carbonNode, list) {
           if (caretColumn < COLUMNS) shown[caretColumn].classList.add('caret');
           if (note) {
             noteNode.className = `line-note ${note.kind ?? ''}`.trim();
-            noteNode.textContent = note.text;
+            noteNode.append(element('span', 'note-head', note.text));
+            for (const detail of note.details ?? []) noteNode.append(element('span', 'note-detail', detail));
           }
         } else {
           fillCells(cells, ' '.repeat(COLUMNS));

@@ -135,7 +135,7 @@ await typeText('jellyfish');
 await expect('the preview warns which keys JELLYFISH would crack', async () => (await note()).includes('cracks E L I H'));
 await press('Enter');
 await expect('JELLYFISH cracked keys on the keyboard', async () => (await count('.key.cracked')) >= 4);
-await expect('its line is tagged with the keys it snapped', async () => (await text('.line.struck .tag.snap')).includes('SNAP'));
+await expect('its line is tagged with the keys it cracked', async () => (await text('.line.struck:nth-child(4) .tag.snap')) === 'cracked E L I H');
 await typeText('belly');
 await expect('BELLY prints ghosts under JELLYFISH', async () => (await count('.line.current .cell.ghost')) === 3);
 await expect('the cracked keys the line above offers glow as ghost keys', async () => (await count('.key.ghostable')) >= 3);

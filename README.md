@@ -45,7 +45,7 @@ opens the menu. Everything also works with the mouse: click the keys, the lever 
   says what striking the word would do: its score (3 × 3 = 9), its free ghosts, the keys it would
   crack and how many words would be left to type. Or it says why a letter, a slide or a word was
   refused (a cracked key with no twin above, no notch left for a second E, not in the dictionary,
-  already in the manuscript). Each struck line keeps tags for its ghosts and the keys it snapped.
+  already in the manuscript). Each struck line keeps tags for its ghosts and the keys it cracked.
 - **Pressure you can see.** The editor's card shows the quota, the page so far, what a full page
   would make it and how much more the lines left must bring; a sparkline tracks how many dictionary
   words the worn keys can still type, line by line across the whole manuscript.

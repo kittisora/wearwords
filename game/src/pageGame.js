@@ -132,19 +132,21 @@ export function createPage({ dictionary, keyboard, pageIndex, above, used }) {
 
     /**
      * What striking the typed word would do, for the live preview under the line: its score, the
-     * keys it would crack, and how many words the keyboard could still type after it.
+     * letters that would print as ghosts, the keys it would crack, and how many words the keyboard
+     * could still type after it.
      */
     preview() {
       const word = page.typed;
       if (word.length < MIN_WORD_LENGTH) return null;
-      const ghosts = page.typedGhosts.filter(Boolean).length;
+      const ghostLetters = [...word].filter((letter, index) => page.typedGhosts[index]);
+      const ghosts = ghostLetters.length;
       const after = notchesAfter(keyboard.notches, word);
       const cracks = [...new Set(word)].filter((letter) => {
         const index = letter.charCodeAt(0) - 97;
         return keyboard.notches[index] > 0 && after[index] === 0;
       });
       const leaves = typeableEntries(dictionary, after, new Set([...used, word]), placeWord(word, page.offset)).length;
-      return { ...scoreWord(word, ghosts), cracks, leaves, known: dictionary.has(word) && !used.has(word) };
+      return { ...scoreWord(word, ghosts), ghostLetters, cracks, leaves, known: dictionary.has(word) && !used.has(word) };
     },
 
     /**

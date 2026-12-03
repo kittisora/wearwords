@@ -278,6 +278,9 @@ kbd {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
 }
 .line.current .line-note:not(:empty) { display: block; }
+.note-head { display: block; }
+.note-detail { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
+.line-note.good .note-head, .line-note.warn .note-head { font-size: 20px; }
 .line-note.tip { background: #2d3a4f; color: #f4ecd8; }
 .line-note.good { background: #2f7a55; color: #fff; }
 .line-note.warn { background: #c26a12; color: #fff; }
@@ -297,12 +300,11 @@ kbd {
 .line-note.bad::before { border-bottom-color: var(--stamp-red); }
 
 .tag {
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
   font-family: var(--sans);
   font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
+  font-weight: 800;
   white-space: nowrap;
 }
 .tag.ghosts { color: var(--ghost); background: var(--ghost-pale); }

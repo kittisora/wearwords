@@ -69,11 +69,11 @@ export function createController(dictionary, audio) {
     if (preview.inked === 0) return { kind: 'warn', text: `${word} is all ghosts: a word must strike at least one live key.` };
     if (manuscript.used.has(page.typed)) return { kind: 'warn', text: `${word} is already in the manuscript.` };
     if (!preview.known) return { kind: 'tip', text: `${word}… not a word yet. As a word it would score ${preview.sum}.` };
-    const parts = [`✓ ${word} scores ${preview.sum}`];
-    if (preview.ghosts > 0) parts.push(`${plural(preview.ghosts, 'ghost')} free`);
-    if (preview.cracks.length > 0) parts.push(`cracks ${upper(preview.cracks)}`);
-    parts.push(`${formatNumber(preview.leaves)} words left`);
-    return { kind: preview.cracks.length > 0 ? 'warn' : 'good', text: parts.join(' · ') };
+    const details = [];
+    if (preview.ghosts > 0) details.push(`${upper(preview.ghostLetters)}: cracked keys, printed free as ghosts under ${page.above.trim().toUpperCase()}`);
+    const after = `${formatNumber(preview.leaves)} words left after it`;
+    details.push(preview.cracks.length > 0 ? `This strike cracks ${upper(preview.cracks)} · ${after}` : `Cracks no key · ${after}`);
+    return { kind: preview.cracks.length > 0 ? 'warn' : 'good', text: `✓ ${word} scores ${preview.sum}`, details };
   }
 
   function paint() {
@@ -97,7 +97,7 @@ export function createController(dictionary, audio) {
     hintCount.textContent = `${page.hintsLeft} left · Tab`;
     byId('button-hint').disabled = page.hintsLeft === 0 && !page.hint;
     strikeButton.classList.toggle('ready', !page.over && page.typed.length >= MIN_WORD_LENGTH);
-    feedbackNode.textContent = note.text;
+    feedbackNode.textContent = [note.text, ...(note.details ?? [])].join('. ');
   }
 
   // ---- screens ----
