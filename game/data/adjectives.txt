@@ -1,0 +1,18 @@
+# Wearwords word list: adjectives that compare. Each is accepted with -er and -est (big: bigger,
+# biggest; happy: happier, happiest; nice: nicer, nicest). good, bad and far are in plain.txt.
+bald bare big blank bleak blind bold brave brief bright brisk broad brown busy calm cheap clean clear
+clever close cloudy cold cool cosy cozy crisp cruel curly cute damp dark dear deep dim dirty dizzy
+dry dull dusty early easy empty faint fair fancy fast fat few fierce fine firm fit flat fluffy
+foggy fond free fresh friendly frosty full funny fuzzy gentle glad gloomy grand gray great
+green greedy grim gross grumpy guilty hairy handy happy hard harsh hasty healthy heavy high hilly
+hoarse hollow holy hot huge humble hungry icy itchy jolly juicy keen kind large late lazy light
+likely little lively lofty lonely long loose loud lovely low lucky mad mean meek merry messy mild
+misty moist muddy narrow naughty near neat nervy new nice noble noisy odd old pale plain pleasant
+plump polite poor posh pretty proud pure quick quiet rapid rare raw ready red rich ripe rocky rosy
+rough round rowdy rude rusty sad safe salty sandy scary shabby shady shaggy shallow sharp
+shiny short shy silky silly simple sincere slim slow sly small smart smelly smoky smooth snowy
+soft solid sore sour spicy spooky spry square stale steady steep stern sticky stiff still stormy
+straight strange strict strong sturdy sunny sure sweet swift tall tame tasty tender thick
+thin thirsty tidy tight timid tiny tired tough true ugly vague vast warm wavy weak wealthy weary
+weird wet white wide wild windy wise witty wobbly worthy young yummy zany
+dry wry coy grey hip glum gruff stark crisp blunt brusque prim spry

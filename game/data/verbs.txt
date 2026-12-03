@@ -1,0 +1,45 @@
+# Wearwords word list: verbs. Each word is accepted with -s, -ed and -ing, spelled by the rules in
+# game/src/wordForms.js (bake: baked, baking; cry: cried; stop: stopped, stopping).
+# A trailing * marks an irregular past: the word keeps -s and -ing, and its past forms are in plain.txt.
+# A trailing + doubles the last letter before -ed and -ing where the plain rule would not (occur+: occurred).
+accept achieve acquire add adjust admire admit+ adopt adore advise afford agree allow amaze amuse
+announce annoy apologize appear applaud apply appreciate approve argue arise* arrange arrive ask
+assemble assist assume astonish attach attempt attend attract avoid awake* bake balance bang
+banish bathe battle beg begin*+ behave belong bend* bet* bind* bite* bleed* blend bless blink
+blow* boast boil borrow bother bounce bow breathe breed* brew bring* broadcast* browse brush build*
+bump burst* bury buy* calculate carry carve catch* celebrate chase chat chew choose* chop clap
+clean clear climb cling* collapse collect comb combine come* commit+ compare compete complain
+complete concentrate confess confuse connect consider construct contain continue convince
+cooperate copy correct cough count crawl create creep* crouch cry cure cut* dance dare deal* decide
+declare decorate defeat defend delay deliver demand depart depend deserve destroy develop dig*
+discover dissolve dive* divide drag drain draw* drift drink* drip drive* drop drown dry dwell* earn
+eat* educate embrace emerge employ empty enjoy enter entertain escape establish evaporate examine
+exist expand expect explain explode explore express extend fade fail fasten feed* feel* fetch
+fight* find* fit fix flap flee* flick fling* float flow fly* fold follow forbid*+ forget*+ forgive*
+freeze* frighten fry gain gallop gather gaze get*+ giggle give* glance glare glide glow gnaw go*
+grab grant greet grin grind* grip groan grow* growl grumble guess hang* happen hate have* hear*
+heat help hesitate hide* hit* hold* hop hope hover hum hunt hurry hurt* identify ignore imagine
+improve include increase inform inhale inspect intend introduce invent invite irritate itch join
+jog juggle jump keep* kick kill kneel* knit knock know* laugh lay* lead* lean leap learn leave*
+lend* let* lick lie* lift listen live load lose* love lower make* manage march marry matter mean*
+meet* melt memorize mend mention mew mix moan move multiply mumble murmur nag nod notice obey
+observe obtain occur+ offend offer open operate order organize overflow overtake* owe own pack
+paddle paint pant park participate pass paste pat pause peel peep perform permit+ persuade pick
+pinch plan play please plead plunge point polish pop possess pour practice praise pray prefer+
+prepare present press pretend prevent proceed produce promise pronounce protect provide publish
+pull punch punish purr pursue push put* quit+ race rain raise reach read* realize receive recite
+recognize recommend record reduce reflect refuse regret+ rejoice relax release rely remain remember
+remind remove repair repeat replace reply rescue retire return reveal ride* ring* rinse rise* roar
+rob rock roll rot rub ruin rule run* rush sail satisfy save say* scatter scold scramble scrape
+scratch scream scribble scrub search see* seek* seem select sell* send* separate serve set* settle
+sew* shake* share shave shine* shiver shoot* shout shove show* shrink* shrug shut* sigh sing* sink*
+sip sit* skate skip slap sleep* slice slide* slip smash smell smile sneak sneeze sniff snore
+snuggle soak solve sort sow* sparkle speak* spell spend* spill spin* spit* splash split* spoil
+spread* sprint sprinkle squash squeak squeeze stand* stare start stay steal* steer step stick*
+sting* stir stitch stop stretch stride* strike* stroll struggle study stumble subtract succeed
+suck suffer suggest supply suppose surprise surround survive swallow swap sway swear* sweep* swim*
+swing* swirl tackle take* talk taste teach* tear* tease tell* tempt thank think* throw* tickle tidy
+tie tiptoe toss touch train transform travel tremble trot trust try tug tumble type understand*
+undo* unite unlock unpack untie upset*+ urge use vanish visit wade wait wake* walk wander want warm
+wash waste watch water wave wear* weave* weep* weigh welcome whisper wiggle win* wink wipe wish
+wobble wonder work worry wrap wrestle wriggle write* yawn yell zoom

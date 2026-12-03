@@ -1,0 +1,86 @@
+# Wearwords word list: words accepted exactly as written, with no endings added.
+# Small words that hold sentences together.
+the and but for nor yet all any are was were has had did does done doing been being its his her
+hers him our ours out own she they them their theirs this that these those then than there here
+where when what which who whom whose why how with without within into onto upon from over under
+about above below after before behind beside besides between beyond during except inside outside
+past since through throughout toward towards until along among across against around beneath
+despite via per also too very just only even still again already always never often sometimes
+seldom soon later once twice now ever else maybe perhaps quite rather almost enough indeed instead
+nearly really truly simply yes not nothing something anything everything nobody somebody anybody
+everybody someone anyone everyone nowhere somewhere anywhere everywhere each every either neither
+both many much more most less least some such other others another whatever whenever wherever
+whoever however therefore thus hence while though although unless whether because yours mine
+myself yourself himself herself itself ourselves themselves yourselves you your can could will
+would shall should may might must ought cannot hello goodbye thanks please okay sorry welcome
+wow hey ouch oops hooray hurrah alas aha yay yum yuck phew gosh golly
+# Numbers.
+one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen
+seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand
+million billion first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth
+ones twos threes fours fives sixes sevens eights nines tens hundreds thousands millions dozens
+half halves quarter double triple single pair
+# Irregular verbs: the past forms of the words marked * in verbs.txt and both.txt.
+was were been am is are be being do does did done doing undid undone go goes going gone went
+arose arisen awoke awoken bore born borne beat beaten began begun bent bet bound bit bitten bled
+blew blown broke broken bred brought broadcast built burst bought caught chose chosen clung came
+come cost crept cut dealt dug dove dived drew drawn drank drunk drove driven dwelt dwelled ate
+eaten fell fallen fed felt fought found fled flung flew flown forbade forbidden forgot forgotten
+forgave forgiven froze frozen got gotten gave given ground grew grown hung hanged had has heard
+hid hidden hit held hurt kept knelt kneeled knew known laid led left lent let lay lain lied lit
+lost made meant met paid put quit read rode ridden rang rung rose risen ran said saw seen sought
+sold sent set sewed sewn shook shaken shed shone shined shot showed shown shrank shrunk shut sang
+sung sank sunk sat slept slid sowed sown spoke spoken sped speeded spent spun spat split spread
+sprang sprung stood stole stolen stuck stung strode stridden struck strung swore sworn swept swam
+swum swung took taken taught tore torn told thought threw thrown thrust understood upset woke woken
+wore worn wove woven wept won wrote written cast overtook overtaken leapt learnt spelt dreamt burnt
+cancelled travelled labelled levelled quarrelled signalled totalled modelled
+panic panics panicked panicking picnicked picnicking mimic mimics mimicked mimicking
+quiz quizzes quizzed quizzing die dies died dying ply plies plied plying pry pries pried prying
+# Irregular plurals and words with no plural.
+man men woman women child children foot feet tooth teeth goose geese mouse mice louse lice ox oxen
+person people persons knife knives life lives wife wives leaf leaves loaf loaves calf calves shelf
+shelves wolf wolves elf elves self selves thief thieves scarves dwarves hoof hooves sheep deer fish
+fishes moose series species cactus cacti fungus fungi oasis oases axis axes crisis crises dice
+grandchild grandchildren potato potatoes tomato tomatoes hero heroes echoes vetoes torpedo
+torpedoes mangoes volcanoes tornadoes mosquitoes dominoes buffaloes domino veto
+scissors jeans trousers pants shorts glasses pajamas tweezers news
+advice anger alcohol bacon chess health courage music rice mud spinach garlic homework furniture
+luggage luck mercy wealth wisdom knowledge information traffic physics math maths economics
+evidence equipment jewelry laughter leisure lightning machinery mathematics money oxygen pollution
+poverty progress research scenery shopping software sunshine thunder vocabulary warmth weather
+# Adverbs.
+quickly slowly gently softly loudly quietly happily sadly angrily badly boldly bravely brightly
+briskly busily calmly carefully cheaply cheerfully clearly cleverly closely coldly correctly
+cruelly curiously daily deeply directly eagerly easily equally exactly fairly faithfully finally
+firmly fondly freely frankly fully gladly gracefully greatly greedily grimly hardly heavily
+honestly hopefully hungrily kindly largely lately lazily lightly likely loosely madly merely
+mostly neatly newly nicely noisily oddly openly partly patiently perfectly plainly politely
+poorly possibly promptly properly proudly purely quietly rapidly rarely readily recently roughly
+rudely safely scarcely secretly seriously sharply shortly silently simply sincerely slightly
+smoothly solely specially steadily sternly strictly strongly suddenly surely sweetly swiftly
+tenderly terribly thankfully tightly totally truly usually utterly vastly warmly weakly widely
+wildly wisely yearly weekly monthly hourly nightly early fast hard late long well better best
+worse worst far farther farthest further furthest good bad ill
+# Describing words that do not compare with -er.
+able afraid alive alone asleep awake aware absent ancient annual anxious awful basic beautiful
+careful careless central certain cheerful common complex correct crazy crazier craziest cultural
+curious dangerous delicious different difficult digital direct eager electric elegant enormous
+equal essential eternal evil exact excellent expensive extra extreme famous fantastic fatal
+favorite final foreign formal fragile frozen generous gigantic golden gorgeous graceful grateful
+helpful hidden honest horrible hopeful ideal important incredible innocent invisible jealous
+joyful junior legal local loyal magic magical main major marvelous massive medical mental minor
+modern musical mysterious national native natural necessary negative nervous neutral normal
+obvious official ordinary original outdoor painful patient peaceful perfect personal physical
+playful pleased popular positive possible powerful precious previous private probable purple
+real recent regular reliable remote rotten rural sacred scarlet secret senior serious severe
+silent similar single social special splendid stable sudden superb supreme terrible thoughtful
+total tragic tropical typical unique unusual useful useless usual valid valuable various violent
+visible vital vivid wonderful wooden woolen worried yellow orange pink violet crimson silver
+royal giant super amazing boring exciting interesting surprised tired bored excited delighted
+upset hungry thirsty sleepy sorry
+# For a keyboard with its vowels worn away: words that lean on Y, and a few sounds with no vowel.
+shyly slyly dryly wryly spryly flyby flybys myrrh psych psychs syzygy sync syncs synced syncing
+sty sties thy why whys spy spies sky skies fry fries dry dries gym gyms hymn hymns lynx lynxes
+myth myths crypt crypts cyst cysts glyph glyphs nymph nymphs rhythm rhythms tryst trysts sylph
+sylphs synth synths lymph pygmy pygmies hmm shh brr psst tsk nth

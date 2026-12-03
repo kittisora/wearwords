@@ -1,0 +1,53 @@
+# Wearwords word list: words that are nouns and verbs both. Each is accepted with -s, -ed and -ing,
+# with the same * and + marks as verbs.txt.
+access act address aim alarm alert anchor answer arch arm attack audit avalanche babble back
+bait ban bandage bar bargain bark base bat battle beam bear* beat* bed beep belch bell bill blame
+blast blaze bleach blister block bloom blossom blot blow* blush board bolt bomb bond book boom boost
+boot bore bottle bounce bow box brake branch brand bread break* breakfast bribe brick bridge
+bridle broil brush bubble buckle bud budge budget buff bug bulge bully bump bundle burn burrow
+bus bust butter button buzz cabin cable cage cake call camp can+ cancel cap cape care carpet cart
+carve cash cast* catch* cause chain chair challenge champion change channel charge charm chart
+chase cheat check cheer chill chime chip choke chop chorus chuckle churn circle claim clamp clash
+class claw clean click climb clip cloak clock clog close cloud club clue clutch coach coast coat
+cock code coil coin color comb comfort command comment compass complete contest control+ cook cool
+cope copy cork corner cost* cough count cover crack craft cramp crash crate crave crawl cream crease
+credit crest crinkle cross crowd crown cruise crumble crunch crush crust cry cuddle cue cup curb curl
+curse curve cushion cycle dab dam damage dance dart dash date dawn deal* debate decay deck delight
+design desire detail dial dice dig* dine dip dish dive* dock dodge dot double doubt drain draw*
+dream dress dribble drill drink* drip drive* drizzle drop drum duck dump dust dye ease echo edge
+elbow email end escape estimate exercise exit experience experiment eye face fade fail faint fall*
+fan farm fax fear feast feature fence fiddle file fill film filter finish fire fish fizz flag flake
+flame flash flatter flavor flicker flight flip flirt float flock flood floss flour flow flower
+flush flutter foam focus fold fool force forge fork form frame freckle frost frown fuel fuss gain
+gamble garden gasp gate gaze gear gift glaze glimpse glitter glove glue gossip grace grade graze
+grease grill grip groom group grumble guard guide guilt gulp gun gush gust hail hammer hand handle
+harm harvest hatch haunt head heap heat hedge heel help herd hike hint hiss hoard hobble hook hoop
+hope horn hose host house howl hug hum hunt hurdle hush ice inch ink iron itch jab jail jam jingle
+joke judge juggle jump kick kiss kneel* knock knot label lace land lap lash last laugh launch lead*
+leak leap lecture level license light like limit line link list load loan lock lodge look loop
+mail man+ map march mark mask match mate measure melt mess milk mind mine mint mirror miss mist
+mock mold monitor mop mount mourn move mug murder nail name nap need nest net note nudge number
+nurse nut object offer oil orbit order outline pace pack pad page pain paint pair pan parade park
+part party pass paste patch pause paw peak pedal peel peep perch phone photograph pick picture pile
+pilot pin pine pinch pipe pitch place plan plant plate plead please plot plow plug plunge pocket
+point poison poke pole polish pop pose post pot pound pour powder power praise pray present press
+price print prize program+ promise prop protest prowl prune puff pump punch puzzle quack quarrel
+question queue race rack radio raid rail rain rake rally ram range rank rap rate rattle reach
+record reign relax rent repair report request rest return reward rhyme ring* rip ripple risk rival
+roar roast rock roll roof room root rope rot round row rub rule rumble run* rush rust sack sail
+salt salute sample sand saw scale scan scar scare scent schedule score scout scramble scrap
+scratch scream screen screw scrub seal search season seat second shade shadow shampoo shape share
+shed* shell shelter shield shift ship shock shop shot shoulder shout shovel show* shower shrug sign
+signal silence sink* sip sketch ski skid skin sleep* slice slide* slip slope slot smash smell smile
+smoke snack snap snarl sneak snow soak sound spark sparkle speed* spell spice spike spill spin* spot
+spray spring* sprout spy squeak squeal stack staff stage stain stamp star start state steam step
+stew stick* sting* stitch stock stomp storm strain strap stream stress stretch strike* string* strip
+stroke struggle stuff stump style sugar suit sun supply support surf surprise swap sweat swing* swirl
+switch table tack tag talk tap tape target taste tax team tease telephone test thread thrill thunder
+ticket tide tie tilt time tint tip tire toast toss total touch tour tow towel tower track trade
+trail train trap travel treat trick trim trip trot trouble trust tube tug tumble tune turn twist
+type umpire use value vote voyage wade wag wager wait walk wall waltz wander war+ warm warn wash
+waste watch water wave wax weed weight whip whisk whistle wink wish witness wobble wonder work
+worry wound wrap wreck wrestle yell yield zip zone
+pay* fall* drum hug sob+ jot+ dot+ fret+ shun hem ham hymn mop glint grunt slump stump
+lump clump husk thump plumb thrust* burst* hurl twirl whirl swirl skim trudge truck flex

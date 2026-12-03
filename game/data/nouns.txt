@@ -1,0 +1,142 @@
+# Wearwords word list: nouns. Each word is accepted as written and with its plural
+# (-s; -es after s, x, z, ch, sh; consonant + y becomes -ies). Irregular plurals live in plain.txt.
+abbey acorn acre actor actress adult aerial affair agency agenda agent airline airport aisle album
+alley alligator alloy almond alphabet altar ambulance angel angle animal ankle ant antelope antenna
+anthem apartment apple apricot apron arch arena argument armchair army arrow article artist ash
+attic aunt author autumn avenue award axe
+baby backpack badge badger bagel bakery balcony ballad ballet balloon bamboo banana band bandit
+bank banner banquet barn barrel basket bat bath bathroom beach bead beak beam bean bear beard beast
+bedroom bee beetle beggar belly belt bench berry bible bicycle bike bin biscuit bishop bison blade
+blanket blizzard blossom blouse boat body bonnet book boot border bottle boulder bowl box bracelet
+brain branch bread breeze brick bride bridge brook broom brother bubble bucket buddy budget buffalo
+bug building bulb bull bullet bunny bus bush butler butter butterfly button cabbage cabin cabinet
+cable cactus cafe cage cake calendar camel camera canal candle candy cannon canoe canyon cap capital
+captain car caravan card cardigan carpet carriage carrot cart carton castle cat caterpillar
+cathedral cave ceiling cell cellar cello cent century cereal chain chair chalk chamber champion
+channel chapel chapter chariot cheek cheese chef cherry chest chick chicken chief chimney chin
+chip chocolate choir church cider cinema circle circus city clam class classroom claw clay cliff
+clinic cloak clock closet cloth cloud clown club coach coal coast coat cobweb coconut code coffee
+coin collar college colony column comb comedy comet comic committee company compass concert cone
+cookie copper coral cord corn corner corridor costume cottage cotton couch country county couple
+course court cousin cow cowboy coyote crab cradle crane crater crayon creature creek crew
+cricket crime criminal crocodile crop crow crowd crown crumb cube cucumber cup cupboard curtain
+cushion custard customer cyclone cymbal
+dad dairy daisy dancer daughter dawn day deck den dentist desert desk dessert detective diamond
+diary dictionary diet dinner dinosaur diploma direction director disaster disease dish doctor dog
+doll dollar dolphin dome donkey door dormitory dove dozen dragon dragonfly drawer dream dress drum
+duck dune dungeon dust duty dwarf
+eagle ear earring earth easel edge eel egg elbow election elephant elevator emerald emperor empire
+engine engineer envelope error essay evening event exam example eye eyebrow
+fabric face factory fairy falcon family farm farmer fashion father faucet feast feather fence
+ferry festival fever field fig film finger fire fireplace firework fist flag flame flamingo flask
+fleet flood floor flour flower flute foam fog folder forest fork fort fortune fossil fountain fox
+frame friend frog frost fruit fudge funnel fur furnace
+galaxy gallery game garage garden gate gazelle gem general genius ghost giant gift ginger
+giraffe girl glacier gland globe glove goat goblin gold goldfish golf gown grain gram
+granddaughter grandfather grandmother grandson grape grapefruit grass grasshopper grave gravy
+grill grocery ground group guard guest guitar gull gum gutter gym
+habit hail hair hall hamburger hammer hamster hand handle harbor hare harp hat hawk head headache
+heart hedge hedgehog heel height helmet hen herb hill hip hippo history hobby holiday hole
+honey hood hook horizon horn horse hospital host hotel hour house hug human hurricane hut hyena hymn
+ice idea igloo illness inch infant ink insect inspector instrument invention iron island ivory ivy
+jacket jaguar jam jar jaw jelly jet jewel journal journey judge jug juice jungle
+kangaroo kayak kettle key keyboard kid kidney king kingdom kitchen kite kitten knee knight knot
+koala
+label lace ladder ladle lady lake lamb lamp lantern lap laptop lawn lawyer leader lecture leg
+legend lemon lemonade leopard lesson letter lettuce library lid lighthouse lily limb line lion lip
+liquid lizard llama lobster locket locomotive log lollipop lord lunch lung
+machine magazine magician magnet maid mailbox mammal manager mango mansion map maple marble mask
+mast mat meadow meal meat medal melody melon member memory menu mermaid message metal meteor
+microphone midnight mile minister minute mirror mitten moat model monarch monkey monster month
+moon mop morning mosquito moss moth motor motorcycle mountain moustache mug muscle museum
+mushroom musician mustard
+nail napkin nation navy neck necklace needle neighbor nephew nest net newspaper niece night
+noodle noon nose notebook novel number nurse nut
+oak oar ocean octopus office olive omelet onion orange orbit orchard orchestra orchid organ
+ostrich otter oven owl owner oyster
+pagoda pail palace palm pan pancake panda panther paper parade parcel parent park parrot party
+passenger passport pasta pastry path patio pea peach peacock peak peanut pear pearl pebble pedal
+pelican pen pencil penguin penny pepper perfume pet petal phone piano pickle picnic picture pie
+pier pig pigeon pill pillow pilot pin pine pineapple pipe pirate pistol pit pizza planet plate
+platform playground plum pocket poem poet poetry pond pony pool porch porcupine port portrait
+possum postcard poster pot pouch powder prairie present president priest prince princess prison
+prize problem professor puddle pudding pumpkin pupil puppet puppy purse puzzle pyramid python
+quarter queen question quilt
+rabbit raccoon racket radio radish raft rag railway rainbow raisin rake ranch rat raven razor
+recipe record reindeer rhino ribbon riddle rifle ring river road robe robin robot rock rocket
+roof room rooster rope rose ruby rug rule ruler
+saddle sailor salad salmon salt sandal sandwich satellite saucer sausage saw scarecrow scarf
+scene school scientist scooter screen scroll sea seal season seat seed shadow shark shed
+shell sheriff shield ship shirt shoe shop shore shoulder shovel shrimp shrub sibling sidewalk
+signal silver singer sink sister skeleton skill skull sky skyscraper sled sleeve slipper slope
+snack snail snake sneaker snowflake snowman soap sock sofa soil soldier son song soup space
+spaceship sparrow speaker spider sponge spoon square squid squirrel stable stadium stage
+staircase stamp star statue steak stem stew stomach stool store stork storm story stove strawberry
+stream street student studio submarine suitcase summer sun sunflower supper swamp swan sweater
+symbol
+table tablet tadpole tail tailor tank tea teacher teapot tear teaspoon teddy telescope
+television temple tent termite theater thermometer thread throat throne thumb ticket tiger
+tile toad toast toaster toe toilet token tomb tongue tool toothbrush tornado tortoise towel
+tower town toy tractor trail train tray treasure tree triangle tribe trophy trout truck trumpet
+trunk tub tulip tuna tunnel turkey turtle twig twin
+umbrella uncle uniform universe university
+vacation valley van vase vegetable vehicle vest village vine violin volcano vulture
+waffle wagon waist waiter waitress wall wallet walnut wand war wardrobe wasp watch waterfall wave
+weapon weasel weather web wedding week weekend whale wheat wheel whisker whistle window wing
+winter wire witch wizard wood woodpecker wool word worm wren wrist writer
+yacht yak yard year yogurt yolk
+zebra zero zipper zone zoo
+# Short words for a worn keyboard: few vowels, odd letters.
+cyst crypt glyph gym hymn lymph lynx myth nymph rhythm sylph synth tryst pygmy gypsum
+dryad
+bunk chimp clump crust drunk flask glint grunt hulk husk junk lump mulch plinth pump quartz
+skunk slump spruce stump trunk twelfth vat wisp wrench zinc
+# Everyday and abstract nouns.
+ability accident account achievement action activity actress addition adventure advantage
+advertisement afternoon agreement air airplane alarm ambition amount ancestor anniversary
+announcement apology appetite appointment area arrangement arrival assistant atmosphere attention
+attitude audience automobile average baker balance ballerina bandage barber baseball basketball
+battery beauty bedtime beginning behavior belief birthday blessing blood boss bottom boundary
+boyfriend breath brochure brunch bubblegum business butcher cafeteria calculator candidate cardboard
+career carnival case cashier category cause celebration ceremony chance chapter character charity
+chemical childhood choice citizen climate coincidence collection comfort community
+comparison competition complaint computer condition conference connection conversation
+cupcake curiosity current customer daylight deadline decade decision degree delivery department
+description detail difference difficulty dinosaur discovery discussion distance doorbell doorway
+downtown drawing driver earthquake economy edition editor education effect effort elevator
+emergency emotion employee energy enemy entrance environment episode equation evening
+excitement exercise exhibition expert explanation explosion expression extension fact failure
+fairground feeling fiction figure flashlight flight football footprint forehead
+freedom friendship future gadget generation gesture girlfriend goal government
+graduation grammar greeting grin guideline guy hallway harmony headline heaven
+highway hobby holiday homeland honor hope horror household hunger husband image
+imagination impression income industry influence ingredient injury insurance
+intention interview introduction invitation issue item jacket jigsaw job joke joy
+keyhole kindness lad landscape language laundry law layer leadership lesson level
+liberty license lifeguard lifetime limit literature location lot magnitude manner
+marathon market marriage material meaning measurement medicine meeting memory mention method
+midday mind minute mistake mixture moment mood mother motion mountain movement movie
+mystery nature necessity neighborhood network newspaper noise notion nursery objective
+occasion offer opinion opportunity option outcome pain painting pajama pamphlet paragraph
+parking participant partner password pattern payment peace penalty percent performance
+period permission person personality photograph physician piece pilgrim pitch place plastic
+pleasure popcorn population portion position possibility potential practice
+preference preparation presence pressure price pride principle priority procedure process
+product profession profit project promise property proposal protection purpose quality
+quantity quest quote radiation rainfall range reaction reality reason reception recess recording
+reflection region relation relationship relief religion remark reply reputation request resident
+resource response responsibility restaurant result revenue revolution reward rhyme right rival
+river role routine safety salary sale sandcastle satisfaction scale scenario schedule science
+score scratch sculpture secretary section security selection sense sentence servant
+service session setting shape shelter shopkeeper shortcut side sight signature silence skin
+smile snowball society solution sound source speech spirit sport spot spring statement station
+steering step strategy strength stress structure student subject substance success suggestion
+summary sunrise sunset supermarket surface surgeon surprise survey survival suspect system talent
+target task taxi technique technology teenager temperature tension term territory test
+text theme theory thing thought thunderstorm tradition tragedy transport trouble truth
+tutor type uncle understanding union unit value variety version video view village
+vision visit visitor voice volume volunteer vote wage warning weakness website
+weight welcome wilderness will wish witness wonder world worry youth
+mom pop pal pup cub kit fawn foal colt lamb kid joey piglet duckling gosling owlet cygnet
+fig yam kiwi lime plum date nut pea bun jam pie tart roll scone crumpet waffle bagel taco burrito
+noodle dumpling lollipop sundae milkshake smoothie syrup gravy broth stew chowder curry
