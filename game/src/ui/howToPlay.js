@@ -1,16 +1,20 @@
 // The title and how-to-play sheet: the name spelled in keycaps that wear out as it goes, the
-// twist in one line, the four rules each with a small picture made of the game's own pieces,
-// the controls, and the button that rolls in a sheet.
+// twist in one line, the four rules each with a picture made of the game's own pieces (keycaps,
+// typed lines, a ghost letter, the editor's three pages), the score in one line, the controls,
+// and the button that rolls in the first sheet.
 import { createKeyElement, paintKey } from './keyboardView.js';
+import { fillCells } from './pageView.js';
 import { element, formatNumber } from './dom.js';
+import { placeWord } from '../ghostPrint.js';
+import { QUOTAS } from '../manuscript.js';
 
-/** The keycaps of the name, wearing down letter by letter to the last notch. */
-const LOGO_WEAR = [3, 3, 3, 3, 2, 2, 2, 1, 1];
+/** The keycaps of the name, wearing down letter by letter until the last one cracks. */
+const LOGO_WEAR = [3, 3, 3, 2, 2, 2, 1, 1, 0];
 
-function keycap(letter, left, { start = 3, pending = 0, gold = false } = {}) {
+function keycap(letter, left, { start = 3, pending = 0, gold = false, ghostable = false } = {}) {
   const key = createKeyElement(letter, null);
   key.tabIndex = -1;
-  paintKey(key, { left, start, pending, gold });
+  paintKey(key, { left, start, pending, gold, ghostable });
   return key;
 }
 
@@ -18,35 +22,43 @@ function arrow() {
   return element('span', 'arrow', '→');
 }
 
+/** A small printed line for the pictures: `word` at `offset`, `ghosts` marking ghost letters. */
+function miniLine(word, offset, ghosts = []) {
+  const line = element('div', 'mini-line');
+  fillCells(line, placeWord(word, offset), { offset, ghosts, salt: 'howto', columns: 7 });
+  return line;
+}
+
 /** The picture for each rule. */
 function ruleArt(rule) {
-  const art = element('div', 'howto-art');
+  const art = element('div', `howto-art art-${rule}`);
   if (rule === 'type') {
-    const typed = element('span', 'typed', 'PLANE');
-    typed.append(element('span', 'caret'));
+    const typed = element('span', 'typed', 'PLANET');
     art.append(typed, arrow(), keycap('t', 3, { pending: 1 }));
   } else if (rule === 'wear') {
     art.append(keycap('e', 3), arrow(), keycap('e', 1), arrow(), keycap('e', 0));
-  } else if (rule === 'score') {
-    const stack = element('div', 'score-stack');
-    stack.append(element('span', 'typed', 'GLOSSY'));
-    const chips = element('div', 'chips');
-    chips.append(element('span', 'part', '6 × 6 = 36'), element('span', 'part gold', 'gold G ×2'), element('span', 'part stamp-part', 'ENDS IN Y ×2'));
-    stack.append(chips, element('span', 'sum', '= 144 points'));
-    art.append(stack);
+  } else if (rule === 'ghost') {
+    const lines = element('div', 'mini-page');
+    lines.append(miniLine('storm', 1), miniLine('shown', 1, [false, false, true, false, false]));
+    art.append(keycap('o', 0, { ghostable: true }), lines);
   } else {
-    const badge = element('div', 'bonus-badge');
-    badge.innerHTML = '10 / 10 LINES<br>PAGE ×2';
-    art.append(badge);
+    const pages = element('div', 'mini-pages');
+    QUOTAS.forEach((quota, index) => {
+      const sheet = element('div', 'mini-sheet');
+      sheet.append(element('b', '', `P${index + 1}`), element('span', '', formatNumber(quota)));
+      pages.append(sheet);
+    });
+    pages.append(element('span', 'mini-stamp', 'PUBLISHED'));
+    art.append(pages);
   }
   return art;
 }
 
 const RULES = [
-  { art: 'type', title: 'Type a word', text: 'Any English word of <b>3 or more letters</b>. Press <b>Enter</b> or pull the STRIKE lever to type it onto the next line of the page.' },
-  { art: 'wear', title: 'Keys wear out', text: 'Each letter files <b>one notch</b> off its key. A key with no notches left <b>cracks</b> and types nothing for the rest of the page. Vowels go first!' },
-  { art: 'score', title: 'Score it', text: 'A word scores its <b>length × length</b>. Using a <b>gold key</b> doubles it, and so does meeting the line\'s <b>red stamp</b> (NO E, ENDS IN Y …).' },
-  { art: 'fill', title: 'Fill the page', text: 'Ten lines to a page. <b>Fill all ten and the page doubles.</b> A meter counts the words your worn keys can still type: plan before it hits zero.' },
+  { art: 'type', title: 'Type a word', text: 'Any word of <b>3+ letters</b>. <b>Enter</b> strikes it onto the next line.' },
+  { art: 'wear', title: 'Keys wear out', text: 'Each letter files <b>a notch</b> off its key. At zero the key <b>cracks</b>.' },
+  { art: 'ghost', title: 'Cracked keys print ghosts', text: 'Pale and <b>free</b>, but only <b>straight under the same letter</b> on the line above. Slide the word to fit.' },
+  { art: 'pages', title: 'Three pages, one editor', text: 'Each page must reach its <b>quota</b> or the manuscript is <b>rejected</b>. Cracked keys come back a notch short.' },
 ];
 
 /** Fills `overlay` with the sheet; `onStart` rolls in a page. */
@@ -57,7 +69,7 @@ export function renderHowToPlay(overlay, { number, best, playing, onStart }) {
   sheet.append(logo);
 
   const tagline = element('p', 'howto-tagline');
-  tagline.innerHTML = 'A word game on a typewriter that wears out: <b>every letter you type files a notch off its key.</b>';
+  tagline.innerHTML = 'A word game on a typewriter that wears out. <b>Every letter you type files a notch off its key.</b>';
   sheet.append(tagline);
 
   const grid = element('div', 'howto-grid');
@@ -72,18 +84,18 @@ export function renderHowToPlay(overlay, { number, best, playing, onStart }) {
   sheet.append(grid);
 
   const tip = element('div', 'howto-tip');
-  tip.innerHTML = '<b>The wordplay:</b> when the vowels crack, the hunt is on for words that need none. <span class="tip-words">RHYTHM · CRYPT · GYM · LYNX · PSST</span> still type.';
+  tip.innerHTML = 'Score = <b>inked letters × inked letters</b> · gold key <b>×2</b> · red stamp <b>×2</b> · full page <b>×2</b>';
   sheet.append(tip);
 
   const foot = element('div', 'howto-foot');
   const controls = element('div', 'howto-controls');
-  controls.innerHTML = '<b>Keyboard:</b> <kbd>A</kbd>–<kbd>Z</kbd> type · <kbd>Backspace</kbd> erase · <kbd>Enter</kbd> strike · <kbd>Tab</kbd> hint (3 a page) · <kbd>?</kbd> these rules · <kbd>Esc</kbd> menu<br><b>Mouse:</b> click the keys, the STRIKE lever and the buttons beside the keyboard.';
-  const side = element('div');
+  controls.innerHTML = '<kbd>A</kbd>–<kbd>Z</kbd> type · <kbd>←</kbd><kbd>→</kbd> slide · <kbd>Backspace</kbd> erase · <kbd>Enter</kbd> strike · <kbd>Tab</kbd> hint · <kbd>?</kbd> rules · <kbd>Esc</kbd> menu · or click the keys and the lever';
+  const side = element('div', 'howto-side');
   const button = element('button', 'big-button');
   button.type = 'button';
-  button.innerHTML = playing ? 'Back to the page<small>Enter</small>' : 'Roll in a sheet ▸<small>press Enter</small>';
+  button.innerHTML = playing ? 'Back to the page<small>Enter</small>' : 'Roll in page 1 ▸<small>press Enter</small>';
   button.addEventListener('click', onStart);
-  const bestLine = element('div', 'howto-best', `Typewriter No. ${String(number).padStart(4, '0')}${best > 0 ? ` · best page ${formatNumber(best)}` : ''}`);
+  const bestLine = element('div', 'howto-best', `Typewriter No. ${String(number).padStart(4, '0')}${best > 0 ? ` · best manuscript ${formatNumber(best)}` : ''}`);
   side.append(button, bestLine);
   foot.append(controls, side);
   sheet.append(foot);

@@ -1,7 +1,8 @@
-// Plays Wearwords start to finish in headless Chrome with real key presses and mouse clicks, and
-// checks what the page shows at each step: the title sheet, typing, refusals, erasing, a hint,
-// typing with the mouse, the menu, the rules, a full page and its end sheet, retyping, and
-// pulling a page out early. Exits 1 on the first check that fails. Development tool.
+// Plays a whole Wearwords manuscript in headless Chrome with real key presses and mouse clicks,
+// and checks what the screen shows at each step: the title sheet, typing and scoring, refusals,
+// typing with the mouse, a hint, the menu, the rules, ghost letters, the editor's verdict and the
+// next page, a refused ghost, sliding the carriage, the published last sheet, retyping, and a
+// page pulled out short of its quota. Exits 1 on the first check that fails. Development tool.
 //
 //   node tools/playtest.mjs [--chrome <path>]
 import { fileURLToPath } from 'node:url';
@@ -15,11 +16,20 @@ const server = await serveDirectory(join(repo, 'game'));
 const chrome = await openChrome({ chromePath: chromeAt === -1 ? DEFAULT_CHROME : args[chromeAt + 1] });
 const pause = (ms) => new Promise((wait) => setTimeout(wait, ms));
 
+/** The manuscript the screenshots use, on typewriter No. 9 (see game/src/shots.js). */
+const PAGES = [
+  ['cathedral', 'bothering', 'chorusing', 'jellyfish', 'belly', 'jelly', 'teddy', 'exam', 'swamp', 'soap'],
+  ['shower', 'flower', 'gathering', 'perching', 'lurching', 'marching', 'chimp', 'dizzy', 'bibs', 'kids'],
+  ['chunky', 'bomb', 'daughters', 'damp', 'jazzy', 'pack', 'fact', 'valid', 'flip', 'limb'],
+];
+
 const KEYS = {
   Enter: { code: 'Enter', keyCode: 13, text: '\r' },
   Backspace: { code: 'Backspace', keyCode: 8 },
   Tab: { code: 'Tab', keyCode: 9 },
   Escape: { code: 'Escape', keyCode: 27 },
+  ArrowLeft: { code: 'ArrowLeft', keyCode: 37 },
+  ArrowRight: { code: 'ArrowRight', keyCode: 39 },
   '?': { code: 'Slash', keyCode: 191, text: '?', modifiers: 8 },
 };
 
@@ -29,11 +39,18 @@ async function press(key) {
   const base = { key, code: info.code, windowsVirtualKeyCode: info.keyCode, nativeVirtualKeyCode: info.keyCode, modifiers: info.modifiers ?? 0 };
   await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, text: info.text });
   await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
-  await pause(25);
+  await pause(20);
 }
 
 async function typeText(word) {
   for (const letter of word) await press(letter);
+}
+
+async function strikeAll(words) {
+  for (const word of words) {
+    await typeText(word);
+    await press('Enter');
+  }
 }
 
 async function click(selector) {
@@ -45,14 +62,20 @@ async function click(selector) {
 }
 
 const text = (selector) => chrome.evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ''`);
+const count = (selector) => chrome.evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
 const overlayShown = () => chrome.evaluate(`!document.getElementById('overlay').hidden`);
+const note = () => text('.line.current .line-note');
+/** The letters printed on the line being typed (ink and ghosts, not the pale ghost slots). */
+const typedLine = () => chrome.evaluate(`[...document.querySelectorAll('.line.current .cell.ink, .line.current .cell.ghost')].map((cell) => cell.textContent).join('')`);
+/** The column the first letter on the line being typed sits in. */
+const firstColumn = () => chrome.evaluate(`[...document.querySelectorAll('.line.current .cell')].findIndex((cell) => cell.classList.contains('ink') || cell.classList.contains('ghost') || cell.classList.contains('caret'))`);
 
 let checks = 0;
 async function expect(label, condition) {
   checks += 1;
   if (!(await condition())) {
     console.error(`FAIL: ${label}`);
-    console.error(`  feedback: ${await text('#feedback')}`);
+    console.error(`  note: ${await note()}`);
     chrome.close();
     server.close();
     setTimeout(() => process.exit(1), 600);
@@ -61,41 +84,40 @@ async function expect(label, condition) {
   console.log(`ok   ${label}`);
 }
 
-await chrome.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/index.html?seed=8` });
+await chrome.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/index.html?seed=9` });
 await chrome.waitFor(`document.querySelector('.big-button') !== null`);
 
-await expect('the title sheet shows the rules', async () => (await text('.howto')).includes('Keys wear out'));
+await expect('the title sheet shows the rules and the ghost twist', async () => (await text('.howto')).includes('Cracked keys print ghosts'));
 await press('Enter');
-await expect('Enter rolls in a sheet', async () => !(await overlayShown()));
-await expect('the rules card stays on screen', async () => (await text('#rules-card')).includes('Fill all 10 lines'));
+await expect('Enter rolls in page 1', async () => !(await overlayShown()) && (await text('#page-track')).includes('PAGE 1'));
+await expect('the editor wants 500 for page 1', async () => (await text('#editor-card')).includes('500'));
 
-await typeText('shadow');
-await expect('the line shows the typed word', async () => (await text('.line.current .line-word')).includes('SHADOW'));
-await expect('the live preview scores it', async () => (await text('#feedback')).includes('would score 144'));
+await typeText('cathedral');
+await expect('the line shows the typed word', async () => (await typedLine()) === 'CATHEDRAL');
+await expect('the pencil note previews the score', async () => (await note()).includes('would score 324'));
 await press('Enter');
-await expect('SHADOW scores 144 (gold S and H)', async () => (await text('#stat-score')) === '144');
-await expect('the strike report names the word', async () => (await text('.report-word')) === 'SHADOW');
+await expect('CATHEDRAL scores 324 (gold H and R)', async () => (await text('#stat-score')) === '324');
+await expect('the strike card names the word', async () => (await text('.strike-word')) === 'CATHEDRAL');
 
 await typeText('xq');
 await press('Enter');
-await expect('a two-letter word is refused', async () => (await text('#feedback')).includes('3 letters or more'));
+await expect('a two-letter word is refused on the page', async () => (await note()).includes('3 letters or more'));
 await press('Backspace');
 await press('Backspace');
 await typeText('zzzz');
-await expect('a fourth Z is refused: the key has 3 notches', async () => (await text('#feedback')).includes('no notch left for another Z'));
+await expect('a fourth Z is refused: the key has 3 notches', async () => (await note()).includes('no notch left for another Z'));
 await press('Enter');
-await expect('ZZZ is not a word and wears nothing', async () => (await text('#feedback')).includes("isn't in the dictionary"));
+await expect('ZZZ is not a word and wears nothing', async () => (await note()).includes("isn't in the dictionary"));
 for (let index = 0; index < 3; index += 1) await press('Backspace');
-await expect('erasing empties the line', async () => (await text('.line.current .line-word')).trim() === '');
+await expect('erasing empties the line', async () => (await typedLine()) === '');
 
-for (const letter of 'planet') await click(`.key[data-letter="${letter}"]`);
+for (const letter of 'bothering') await click(`.key[data-letter="${letter}"]`);
 await click('#button-strike');
-await expect('PLANET typed with the mouse and struck with the lever', async () => (await text('#stat-score')) === '180');
+await expect('BOTHERING typed with the mouse and struck with the lever', async () => (await text('#stat-score')) === '648');
 
 await press('Tab');
-await expect('Tab shows a hint', async () => (await text('.hint-box')).includes('letters'));
+await expect('Tab shows a hint on the page', async () => (await note()).startsWith('Hint:'));
 await expect('the hint count drops', async () => (await text('#hint-count')).startsWith('2 left'));
-
 await press('Escape');
 await expect('Esc opens the menu', async () => (await text('.menu')).includes('Paused'));
 await press('Escape');
@@ -105,30 +127,55 @@ await expect('? shows the rules', async () => (await text('.howto')).includes('B
 await press('Enter');
 await expect('Enter returns to the page', async () => !(await overlayShown()));
 
-for (const word of ['stormy', 'quick', 'ghost', 'chimney', 'blizzard', 'jump', 'pluck']) {
-  await typeText(word);
-  await press('Enter');
-}
-await expect('GHOST cracked the O key', async () => chrome.evaluate(`document.querySelector('.key[data-letter="o"]').classList.contains('cracked')`));
-await typeText('o');
-await expect('a cracked key refuses its letter', async () => (await text('#feedback')).includes('The O key is cracked'));
-await typeText('brew');
+await strikeAll(['chorusing', 'jellyfish']);
+await expect('JELLYFISH cracked keys on the keyboard', async () => (await count('.key.cracked')) >= 4);
+await typeText('belly');
+await expect('BELLY prints ghosts under JELLYFISH', async () => (await count('.line.current .cell.ghost')) === 3);
+await expect('the cracked keys the line above offers glow as ghost keys', async () => (await count('.key.ghostable')) >= 3);
 await press('Enter');
-await chrome.waitFor(`document.querySelector('.endcard') !== null`, 4000);
-await expect('the end sheet appears after line 10', async () => (await text('.endcard')).includes('Page complete'));
-await expect('a full page doubles: 1,660', async () => (await text('.end-total')) === '1,660');
-await expect('the end sheet gives a title', async () => (await text('.rank-stamp')) === 'Novelist');
+await strikeAll(PAGES[0].slice(5));
+await chrome.waitFor(`document.querySelector('.verdict') !== null`, 4000);
+await expect('the editor accepts page 1', async () => (await text('.verdict-stamp')) === 'ACCEPTED');
+await expect('the verdict lists the keys coming back scarred', async () => (await count('.repair-keys .key')) > 0);
+await press('Enter');
+await expect('Enter rolls in page 2 under the last line of page 1', async () => !(await overlayShown()) && (await text('#carbon-line')).includes('SOAP'));
+await expect('page 1 is ticked on the track and page 2 wants 900', async () => (await text('#page-track')).includes('✓') && (await text('#editor-card')).includes('900'));
+
+await strikeAll(PAGES[1].slice(0, 5));
+await typeText('marching');
+await expect('MARCHING slides under LURCHING with five ghosts', async () => (await firstColumn()) === 3 && (await count('.line.current .cell.ghost')) === 5);
+await press('Enter');
+await strikeAll(PAGES[1].slice(6));
+await chrome.waitFor(`document.querySelector('.verdict') !== null`, 4000);
+await press('Enter');
+
+await strikeAll(PAGES[2].slice(0, 8));
+await typeText('wat');
+await expect('a cracked T with no T above is refused on the page', async () => (await note()).includes('T is cracked, and the line above has no T'));
+await expect('WA stays typed, its A a ghost', async () => (await typedLine()) === 'WA' && (await count('.line.current .cell.ghost')) === 1);
+await press('ArrowRight');
+await expect('the carriage will not slide a ghost away from its twin', async () => (await note()).includes('has to stay under'));
+await press('Backspace');
+await press('Backspace');
+await press('ArrowRight');
+await expect('on an empty line the carriage slides right', async () => (await firstColumn()) === 1);
+await click('#button-left');
+await expect('the slide button brings it back', async () => (await firstColumn()) === 0);
+await strikeAll(PAGES[2].slice(8));
+await chrome.waitFor(`document.querySelector('.lastsheet') !== null`, 4000);
+await expect('three accepted pages publish the manuscript', async () => (await text('.last-stamp')) === 'PUBLISHED');
+await expect('the manuscript totals 5,764', async () => (await text('.last-total')).startsWith('5,764'));
+await expect('the last sheet gives a title', async () => (await text('.rank-stamp')) === 'Novelist');
 
 await press('r');
-await expect('R retypes the same typewriter', async () => !(await overlayShown()) && (await text('#machine-tag')).includes('0008') && (await text('#stat-score')) === '0');
+await expect('R retypes the same typewriter', async () => !(await overlayShown()) && (await text('#paper-title')).includes('0009') && (await text('#stat-score')) === '0');
 await typeText('cat');
 await press('Enter');
 await click('#button-pull');
-await chrome.waitFor(`document.querySelector('.endcard') !== null`, 3000);
-await expect('pulling the page out ends it early', async () => (await text('.end-reason')).includes('pulled out early'));
-await expect('an early page is not doubled', async () => (await text('.end-total')) === '9');
+await chrome.waitFor(`document.querySelector('.lastsheet') !== null`, 3000);
+await expect('a page pulled out short of its quota is rejected', async () => (await text('.last-stamp')) === 'REJECTED');
 await press('Enter');
-await expect('Enter on the end sheet starts a new typewriter', async () => !(await overlayShown()) && (await text('#stat-score')) === '0');
+await expect('Enter on the last sheet starts a new typewriter', async () => !(await overlayShown()) && (await text('#stat-score')) === '0');
 
 if (chrome.errors.length > 0) {
   console.error('page errors:\n  ' + chrome.errors.join('\n  '));

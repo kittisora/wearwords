@@ -1,9 +1,9 @@
-// The player's records, kept in this browser only: the best page and the typewriter it was typed
-// on, how many pages have been finished, and the last typewriter used.
+// The player's records, kept in this browser only: the best manuscript and the typewriter it was
+// typed on, how many manuscripts were finished and published, and the last typewriter used.
 
-const STORAGE_KEY = 'wearwords.records.v1';
+const STORAGE_KEY = 'wearwords.records.v2';
 
-const EMPTY = { best: 0, bestNumber: 0, pages: 0, lastNumber: 0 };
+const EMPTY = { best: 0, bestNumber: 0, manuscripts: 0, published: 0, lastNumber: 0 };
 
 export function loadRecords() {
   try {
@@ -22,9 +22,10 @@ export function saveRecords(records) {
   }
 }
 
-/** Adds a finished page's total to `records`; returns whether it is a new best. */
-export function recordPage(records, total, number) {
-  records.pages += 1;
+/** Adds a finished manuscript to `records`; returns whether its total is a new best. */
+export function recordManuscript(records, total, number, state) {
+  records.manuscripts += 1;
+  if (state === 'published') records.published += 1;
   const newBest = total > records.best;
   if (newBest) {
     records.best = total;

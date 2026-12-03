@@ -13,9 +13,16 @@ export const STAMP_KINDS = [
   { kind: 'rare', label: 'J K Q V X Z', detail: 'uses one of J K Q V X Z', test: (word) => /[jkqvxz]/.test(word) },
   { kind: 'no-repeat', label: 'NO REPEATS', detail: 'no letter used twice', test: (word) => new Set(word).size === word.length },
   { kind: 'starts', label: 'STARTS WITH', detail: 'starts with the letter shown', test: (word, letter) => word.startsWith(letter) },
+  { kind: 'ghost', label: 'PRINT A GHOST', detail: 'at least one ghost letter from a cracked key', test: (word, letter, ghosts) => ghosts > 0 },
 ];
 
-/** A stamp for one line: its kind, its printed label and the test a word must pass. */
+/** The stamps a first page can carry: no ghost stamp, since no key has cracked yet. */
+export const FIRST_PAGE_KINDS = STAMP_KINDS.map((stamp) => stamp.kind).filter((kind) => kind !== 'ghost');
+
+/**
+ * A stamp for one line: its kind, its printed label and the test a word must pass. The test is
+ * given the word and how many of its letters print as ghosts.
+ */
 export function createStamp(kind, letter = 's') {
   const base = STAMP_KINDS.find((stamp) => stamp.kind === kind) ?? STAMP_KINDS[0];
   const label = base.kind === 'starts' ? `STARTS WITH ${letter.toUpperCase()}` : base.label;
@@ -24,6 +31,6 @@ export function createStamp(kind, letter = 's') {
     label,
     detail: base.detail,
     letter,
-    isMetBy: (word) => base.test(word, letter),
+    isMetBy: (word, ghosts = 0) => base.test(word, letter, ghosts),
   };
 }

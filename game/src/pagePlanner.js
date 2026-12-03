@@ -1,6 +1,7 @@
 // Looking ahead on a worn keyboard: can the lines still to come be filled at all? Hints use this
 // to suggest only words that leave room to finish the page. It is a quick, greedy check: it fills
-// each remaining line with the short word whose letters have the most notches to spare.
+// each remaining line with the short word whose letters have the most notches to spare, using
+// inked letters only (a ghost depends on the line above, so the check never counts on one).
 
 /** The longest word the check uses to fill a line. */
 const FILLER_MAX_LENGTH = 4;
@@ -51,9 +52,15 @@ export function canFillLines(dictionary, notches, used, lines) {
   return true;
 }
 
-/** The notches that would be left after striking `word`. */
+/**
+ * The notches that would be left after striking `word`. Letters on keys already cracked print as
+ * ghosts and wear nothing.
+ */
 export function notchesAfter(notches, word) {
   const after = Uint8Array.from(notches);
-  for (const letter of word) after[letter.charCodeAt(0) - 97] -= 1;
+  const ghost = [...word].map((letter) => notches[letter.charCodeAt(0) - 97] === 0);
+  [...word].forEach((letter, position) => {
+    if (!ghost[position]) after[letter.charCodeAt(0) - 97] -= 1;
+  });
   return after;
 }

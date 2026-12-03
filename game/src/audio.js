@@ -1,6 +1,7 @@
 // Typewriter sounds, made on the fly with Web Audio (no sound files): the clack of a key, the
-// ratchet of the strike lever and its bell, the crack of a key breaking, a dull thunk for a
-// refused letter, and a rising chime for a big score. The audio starts on the first key or click.
+// ratchet of the strike lever and its bell, the hollow tap of a ghost letter, the crack of a key
+// breaking, a dull thunk for a refused letter, and a rising chime for a big score or an accepted
+// page. The audio starts on the first key or click.
 
 export function createAudio() {
   let context = null;
@@ -83,7 +84,14 @@ export function createAudio() {
       tone({ at: 0.18, frequency: 2093, length: 0.9, gain: 0.16 });
       tone({ at: 0.18, frequency: 4186, length: 0.5, gain: 0.05 });
     },
-    /** A key cracking for good. */
+    /** A ghost letter: a cracked key's soft, hollow tap and a breath of air. */
+    ghost() {
+      if (!ready()) return;
+      burst({ length: 0.12, frequency: 5200, q: 0.7, gain: 0.18, type: 'highpass' });
+      tone({ frequency: 660, length: 0.28, gain: 0.07, type: 'sine', slide: 220 });
+      tone({ at: 0.03, frequency: 990, length: 0.24, gain: 0.04, type: 'sine', slide: 330 });
+    },
+    /** A key cracking. */
     crack() {
       if (!ready()) return;
       burst({ at: 0.22, length: 0.12, frequency: 1200, q: 0.6, gain: 0.9 });

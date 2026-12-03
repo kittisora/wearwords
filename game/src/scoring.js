@@ -1,15 +1,17 @@
-// How a struck word scores: its length squared, doubled for each gold key it uses, and doubled
-// again when it meets its line's stamp. The breakdown is kept so the page can show the sum.
+// How a struck word scores: its inked letters squared, doubled for each gold key it uses, and
+// doubled again when it meets its line's stamp. Ghost letters are free, so they score nothing
+// themselves: they let a word through that the worn keys could not type alone. The breakdown is
+// kept so the page can show the sum.
 
 /**
  * The score of `word` struck on a line with `stamp` (or null) on a keyboard whose gold keys are
- * `gold`. Returns the total and the parts that make it.
+ * `gold`, with `ghosts` of its letters printed as ghosts. Returns the total and its parts.
  */
-export function scoreWord(word, gold, stamp) {
-  const length = word.length;
+export function scoreWord(word, gold, stamp, ghosts = 0) {
+  const length = word.length - ghosts;
   const base = length * length;
   const goldLetters = [...new Set(word)].filter((letter) => gold.has(letter));
-  const stampMet = stamp ? stamp.isMetBy(word) : null;
+  const stampMet = stamp ? stamp.isMetBy(word, ghosts) : null;
   let multiplier = 2 ** goldLetters.length;
   if (stampMet) multiplier *= 2;
   const parts = [`${length} × ${length} = ${base}`];
@@ -23,17 +25,17 @@ export function plainScore(word, gold) {
   return scoreWord(word, gold, null).total;
 }
 
-/** The title an author earns for a page's total. */
+/** The title an author earns for a manuscript's total; the top two need it published. */
 export const RANKS = [
   { min: 0, title: 'Ink Smudger' },
-  { min: 400, title: 'Copy Clerk' },
-  { min: 900, title: 'Columnist' },
-  { min: 1600, title: 'Novelist' },
-  { min: 2500, title: 'Poet Laureate' },
+  { min: 1000, title: 'Copy Clerk' },
+  { min: 2500, title: 'Columnist' },
+  { min: 4000, title: 'Novelist', published: true },
+  { min: 6000, title: 'Poet Laureate', published: true },
 ];
 
-export function rankFor(total) {
+export function rankFor(total, published = false) {
   let found = RANKS[0];
-  for (const rank of RANKS) if (total >= rank.min) found = rank;
+  for (const rank of RANKS) if (total >= rank.min && (published || !rank.published)) found = rank;
   return found;
 }

@@ -1,24 +1,13 @@
-// The sheet of paper: ten ruled lines. Struck words sit in uneven typewriter ink with their score
-// in red pencil; the line being typed shows its letters, a caret and what it would score; stamped
-// lines carry their red stamp, filled in once met and crossed out once missed.
+// The sheet of paper: ten ruled lines of fourteen typewriter columns, with the last line of the
+// page before printed faintly above them. Struck words sit in uneven ink with their score in red
+// pencil; ghost letters (from cracked keys) print pale blue, each joined to its twin above by a
+// dotted thread. On the line being typed, the columns where a ghost could print show its letter
+// faintly, and a pencil note under the line says what the typewriter makes of the last move: what
+// the word would score, or why a letter or word was refused.
+import { COLUMNS } from '../ghostPrint.js';
 import { PAGE_LINES } from '../typewriterRoll.js';
 import { createRandom, hashString } from '../random.js';
 import { element, formatNumber } from './dom.js';
-
-/** `word` as typewriter ink: each letter a little off its line and a little lighter or darker. */
-export function inkWord(word, salt = '') {
-  const holder = document.createDocumentFragment();
-  const random = createRandom(hashString(`${salt}:${word}`));
-  for (const letter of word.toUpperCase()) {
-    const span = element('span', 'ink', letter);
-    const lift = (random.next() - 0.5) * 3;
-    const tilt = (random.next() - 0.5) * 4;
-    span.style.transform = `translateY(${lift.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
-    span.style.opacity = (0.78 + random.next() * 0.22).toFixed(2);
-    holder.append(span);
-  }
-  return holder;
-}
 
 /** A stamp element for `stamp`, in its state: 'waiting', 'active', 'met' or 'missed'. */
 export function stampElement(stamp, state) {
@@ -28,47 +17,105 @@ export function stampElement(stamp, state) {
   return node;
 }
 
-/** The paper view inside `list` (an <ol>). */
-export function createPageView(list) {
+/**
+ * Fills `holder` with COLUMNS cells for a printed line: `placed` holds the letters at their
+ * columns, `ghosts` marks which of the word's letters printed as ghosts (from column `offset`).
+ */
+export function fillCells(holder, placed, { offset = 0, ghosts = [], salt = '', slots = '', columns = COLUMNS } = {}) {
+  const random = createRandom(hashString(`${salt}:${placed}`));
+  const cells = [];
+  for (let column = 0; column < columns; column += 1) {
+    const letter = placed[column] ?? ' ';
+    const cell = element('span', 'cell');
+    if (letter !== ' ') {
+      cell.textContent = letter.toUpperCase();
+      const ghost = ghosts[column - offset] === true;
+      cell.classList.add(ghost ? 'ghost' : 'ink');
+      if (!ghost) {
+        const lift = (random.next() - 0.5) * 3;
+        const tilt = (random.next() - 0.5) * 5;
+        cell.style.transform = `translateY(${lift.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+        cell.style.opacity = (0.8 + random.next() * 0.2).toFixed(2);
+      }
+    } else if (slots[column] && slots[column] !== ' ') {
+      cell.textContent = slots[column].toUpperCase();
+      cell.classList.add('slot');
+    }
+    cells.push(cell);
+  }
+  holder.replaceChildren(...cells);
+  return cells;
+}
+
+/**
+ * The columns of `above` where a ghost could print on the next line: its letters whose keys are
+ * cracked, spaces elsewhere.
+ */
+function ghostSlots(above, notches) {
+  return [...above].map((letter) => (letter !== ' ' && notches[letter.charCodeAt(0) - 97] === 0 ? letter : ' ')).join('');
+}
+
+/** The paper view: the carbon line `carbonNode` and the ten lines inside `list`. */
+export function createPageView(carbonNode, list) {
   const rows = [];
   for (let index = 0; index < PAGE_LINES; index += 1) {
     const row = element('li', 'line');
-    row.append(element('span', 'line-num', String(index + 1)), element('span', 'line-word'), element('span', 'line-extra'), element('span', 'line-points'));
+    row.append(element('span', 'line-num', String(index + 1)), element('span', 'line-cells'), element('span', 'line-extra'), element('span', 'line-points'), element('div', 'line-note'));
     rows.push(row);
     list.append(row);
   }
+  carbonNode.append(element('span', 'line-num', '↑'), element('span', 'line-cells'), element('span', 'carbon-label'));
   let shownLines = 0;
+  let shownPage = -1;
 
   return {
-    /** Repaints the page from `game`: struck lines, the line being typed and the lines to come. */
-    update(game) {
-      const { lines, machine } = game;
+    /**
+     * Repaints the page from `page` on `keyboard`; `note` is the pencil note for the line being
+     * typed ({ kind, text } or null).
+     */
+    update(page, keyboard, note) {
+      if (page.pageIndex !== shownPage) {
+        shownPage = page.pageIndex;
+        shownLines = 0;
+      }
+      const notches = keyboard.notches;
+      const carbonEmpty = page.carbon.trim() === '';
+      carbonNode.classList.toggle('empty', carbonEmpty);
+      fillCells(carbonNode.children[1], page.carbon, { salt: 'carbon' });
+      carbonNode.children[2].textContent = carbonEmpty ? 'a clean sheet: nothing above line 1 yet' : `last line of page ${page.pageIndex}`;
+
       rows.forEach((row, index) => {
-        const word = row.children[1];
-        const extra = row.children[2];
-        const points = row.children[3];
-        const stamp = machine.stamps.get(index) ?? null;
-        const struck = lines[index];
-        const isCurrent = !game.over && index === lines.length;
-        row.className = `line${isCurrent ? ' current' : ''}${!struck && !isCurrent ? ' future' : ''}`;
-        word.replaceChildren();
+        const [, cells, extra, points, noteNode] = row.children;
+        const stamp = page.stamps.get(index) ?? null;
+        const struck = page.lines[index];
+        const isCurrent = !page.over && index === page.lines.length;
+        row.className = `line${isCurrent ? ' current' : ''}${struck ? ' struck' : ''}${!struck && !isCurrent ? ' future' : ''}`;
         extra.replaceChildren();
         points.textContent = '';
+        noteNode.replaceChildren();
+        noteNode.className = 'line-note';
         if (struck) {
-          word.append(inkWord(struck.word, String(machine.number)));
+          fillCells(cells, struck.placed, { offset: struck.offset, ghosts: struck.ghosts, salt: `${page.pageIndex}:${index}` });
           if (stamp) extra.append(stampElement(stamp, struck.score.stampMet ? 'met' : 'missed'));
           points.textContent = formatNumber(struck.score.total);
           if (index >= shownLines) row.classList.add('struck-new');
         } else if (isCurrent) {
-          word.append(inkWord(game.typed, 'typing'), element('span', 'caret'));
-          const preview = game.preview();
-          if (preview) extra.append(element('span', 'line-preview', `= ${formatNumber(preview.total)}?`));
+          const placed = ' '.repeat(page.offset) + page.typed;
+          const slots = ghostSlots(page.above, notches);
+          const shown = fillCells(cells, placed.padEnd(COLUMNS, ' ').slice(0, COLUMNS), { offset: page.offset, ghosts: page.typedGhosts, salt: 'typing', slots });
+          const caretColumn = page.offset + page.typed.length;
+          if (caretColumn < COLUMNS) shown[caretColumn].classList.add('caret');
           if (stamp) extra.append(stampElement(stamp, 'active'));
-        } else if (stamp) {
-          extra.append(stampElement(stamp, 'waiting'));
+          if (note) {
+            noteNode.className = `line-note ${note.kind ?? ''}`.trim();
+            noteNode.textContent = note.text;
+          }
+        } else {
+          fillCells(cells, ' '.repeat(COLUMNS));
+          if (stamp) extra.append(stampElement(stamp, 'waiting'));
         }
       });
-      shownLines = lines.length;
+      shownLines = page.lines.length;
     },
   };
 }

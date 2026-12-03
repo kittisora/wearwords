@@ -2,7 +2,10 @@
 // opens game/index.html?shot=<scene> in headless Chrome at 1280x720, waits for the game to set
 // window.__shotReady, and saves a JPEG (stepping the quality down until it fits 256 KiB).
 //
-//   node tools/capture-shots.mjs [--chrome <path>] [--only <name>]
+//   node tools/capture-shots.mjs [--chrome <path>] [--only <name>] [--out <dir>] [--scene <name>]
+//
+// --out saves somewhere other than screenshots/ (to look before replacing them); --scene takes
+// one extra scene by its ?shot= name, saved as <name>.jpg.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -16,11 +19,13 @@ const option = (name, fallback) => {
 };
 const MAX_BYTES = 256 * 1024;
 
-const shots = JSON.parse(readFileSync(join(repo, 'shots.json'), 'utf8'));
+const scene = option('scene', null);
+const shots = scene ? [{ name: `${scene}.jpg`, query: `?shot=${scene}` }] : JSON.parse(readFileSync(join(repo, 'shots.json'), 'utf8'));
 const only = option('only', null);
+const outDir = option('out', join(repo, 'screenshots'));
 const server = await serveDirectory(join(repo, 'game'));
 const chrome = await openChrome({ chromePath: option('chrome', DEFAULT_CHROME) });
-mkdirSync(join(repo, 'screenshots'), { recursive: true });
+mkdirSync(outDir, { recursive: true });
 
 let failed = false;
 for (const shot of shots) {
@@ -40,7 +45,7 @@ for (const shot of shots) {
     quality -= 4;
   }
   const bytes = Buffer.from(data, 'base64');
-  writeFileSync(join(repo, 'screenshots', shot.name), bytes);
+  writeFileSync(join(outDir, shot.name), bytes);
   console.log(`${shot.name}: ${bytes.length} bytes at quality ${quality}`);
 }
 if (chrome.errors.length > 0) {

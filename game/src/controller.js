@@ -1,23 +1,27 @@
-// The game on screen: holds the page being typed and moves between the title sheet, the page,
-// the pause menu and the end of a page. Every key press and click arrives here as an action; the
-// controller asks the rules (pageGame.js) what happened, then repaints the views and plays sounds.
-import { createPageGame } from './pageGame.js';
+// The game on screen: holds the manuscript being typed and moves between the title sheet, the
+// page, the pause menu, the editor's verdict on each page and the last sheet. Every key press and
+// click arrives here as an action; the controller asks the rules (manuscript.js, pageGame.js)
+// what happened, then repaints the views and plays sounds.
+import { createManuscript } from './manuscript.js';
 import { MAX_TYPEWRITER, PAGE_LINES } from './typewriterRoll.js';
 import { MIN_WORD_LENGTH } from './dictionary.js';
+import { ghostsOffered } from './ghostPrint.js';
 import { createKeyboardView } from './ui/keyboardView.js';
 import { createPageView } from './ui/pageView.js';
-import { createStrikePanel } from './ui/strikePanel.js';
-import { renderRulesCard } from './ui/rulesCard.js';
+import { createSidePanel } from './ui/sidePanel.js';
+import { renderPageTrack } from './ui/pageTrack.js';
 import { renderHowToPlay } from './ui/howToPlay.js';
-import { renderEndOfPage } from './ui/endOfPage.js';
+import { renderPageVerdict } from './ui/pageVerdict.js';
+import { renderLastSheet } from './ui/lastSheet.js';
 import { renderPauseMenu } from './ui/pauseMenu.js';
 import { formatNumber, pulseClass } from './ui/dom.js';
-import { loadRecords, recordPage } from './records.js';
+import { loadRecords, recordManuscript } from './records.js';
 
-/** How long the last strike shows before the end-of-page sheet slides in. */
-const END_DELAY_MS = 1100;
+/** How long the last strike of a page shows before the editor's verdict slides in. */
+const VERDICT_DELAY_MS = 1200;
 
 const byId = (id) => document.getElementById(id);
+const upper = (letters) => letters.map((letter) => letter.toUpperCase()).join(' ');
 
 /** A typewriter number nobody chose: 1 to MAX_TYPEWRITER. */
 export function randomTypewriter() {
@@ -31,62 +35,63 @@ export function createController(dictionary, audio) {
   const hintCount = byId('hint-count');
   const records = loadRecords();
 
-  let game = null;
+  let manuscript = null;
   let mode = 'title';
   let message = null;
-  let endTimer = 0;
+  let verdictTimer = 0;
   let lastScoreShown = -1;
   let newBest = false;
 
   const keyboardView = createKeyboardView(byId('keyboard'), (letter) => act({ type: 'letter', letter }));
-  const pageView = createPageView(byId('paper-lines'));
-  const panel = createStrikePanel(byId('strike-report'), byId('meter'));
-  renderRulesCard(byId('rules-card'));
+  const pageView = createPageView(byId('carbon-line'), byId('paper-lines'));
+  const panel = createSidePanel(byId('editor-card'), byId('meter-card'), byId('strike-card'));
 
   // ---- painting ----
 
-  function idleMessage() {
-    if (game.over) return { kind: '', text: 'This page is finished.' };
-    const preview = game.preview();
-    if (game.typed.length === 0) {
-      const stamp = game.currentStamp;
-      return { kind: '', text: stamp ? `Line ${game.lineIndex + 1} carries a stamp: ${stamp.label} doubles it.` : 'Type a word. Every letter wears its key down a notch.' };
+  /** The pencil note under the line being typed when nothing has just happened. */
+  function idleNote() {
+    const page = manuscript.page;
+    if (page.over) return { kind: '', text: 'This page is finished.' };
+    if (page.hint) return { kind: 'tip', text: `Hint: ${page.hint.pattern} (${page.hint.length} letters${page.hint.ghosts ? `, ${page.hint.ghosts} ghost${page.hint.ghosts === 1 ? '' : 's'}` : ''})` };
+    const preview = page.preview();
+    if (page.typed.length === 0) {
+      const stamp = page.currentStamp;
+      const offered = ghostsOffered(page.above, manuscript.keyboard.notches);
+      if (stamp) return { kind: 'tip', text: `Stamp on this line: ${stamp.label} doubles it.` };
+      if (offered.length > 0) return { kind: 'tip', text: `Pale letters show where cracked ${upper(offered)} can still print as ghosts.` };
+      return { kind: 'tip', text: 'Type a word. Every letter files a notch off its key.' };
     }
-    if (!preview) return { kind: '', text: `Keep typing: words need ${MIN_WORD_LENGTH}+ letters.` };
+    if (!preview) return { kind: 'tip', text: `Keep typing: words need ${MIN_WORD_LENGTH}+ letters.` };
     const extras = [];
+    if (preview.ghosts > 0) extras.push(`${preview.ghosts} ghost${preview.ghosts === 1 ? '' : 's'} free`);
     if (preview.goldLetters.length > 0) extras.push(`gold ×${2 ** preview.goldLetters.length}`);
     if (preview.stampMet) extras.push('stamp ×2');
-    return { kind: '', text: `${game.typed.toUpperCase()} would score ${formatNumber(preview.total)}${extras.length ? ` (${extras.join(', ')})` : ''}. Enter to strike.` };
-  }
-
-  function paintFeedback() {
-    const shown = message ?? idleMessage();
-    feedbackNode.className = `feedback ${shown.kind}`.trim();
-    feedbackNode.textContent = shown.text;
+    return { kind: 'tip', text: `${page.typed.toUpperCase()} would score ${formatNumber(preview.total)}${extras.length ? ` (${extras.join(', ')})` : ''}. Enter strikes.` };
   }
 
   function paint() {
-    keyboardView.update(game.keyboard, game.typed);
-    pageView.update(game);
-    panel.update(game);
-    const number = String(game.machine.number).padStart(4, '0');
-    byId('machine-tag').textContent = `Typewriter No. ${number}`;
-    const gold = [...game.keyboard.gold].map((letter) => letter.toUpperCase()).join(' & ');
-    byId('paper-title').textContent = `No. ${number} · gold keys ${gold}`;
+    const page = manuscript.page;
+    const note = message ?? idleNote();
+    keyboardView.update(manuscript.keyboard, page.typed, page.over ? '' : page.above);
+    pageView.update(page, manuscript.keyboard, note);
+    panel.update(manuscript);
+    renderPageTrack(byId('page-track'), manuscript);
+    const number = String(manuscript.machine.number).padStart(4, '0');
+    const gold = [...manuscript.keyboard.gold].map((letter) => letter.toUpperCase()).join(' ');
+    byId('paper-title').textContent = `Page ${page.pageIndex + 1} of ${manuscript.pageCount} · No. ${number} · gold ${gold}`;
     const bonus = byId('paper-bonus');
-    const full = game.endReason === 'full';
-    bonus.textContent = full ? 'FULL PAGE ×2!' : `Fill all ${PAGE_LINES} lines: page ×2`;
+    const full = page.endReason === 'full';
+    bonus.textContent = full ? 'FULL PAGE ×2!' : `${PAGE_LINES} lines filled: page ×2`;
     bonus.classList.toggle('won', full);
-    byId('stat-line').textContent = `${Math.min(game.lines.length + 1, PAGE_LINES)}/${PAGE_LINES}`;
     const scoreNode = byId('stat-score');
-    const score = game.total;
+    const score = manuscript.total;
     scoreNode.textContent = formatNumber(score);
     if (score !== lastScoreShown && lastScoreShown >= 0) pulseClass(scoreNode, 'bump', 460);
     lastScoreShown = score;
-    hintCount.textContent = `${game.hintsLeft} left · Tab`;
-    byId('button-hint').disabled = game.hintsLeft === 0 && !game.hint;
-    strikeButton.classList.toggle('ready', !game.over && game.typed.length >= MIN_WORD_LENGTH);
-    paintFeedback();
+    hintCount.textContent = `${page.hintsLeft} left · Tab`;
+    byId('button-hint').disabled = page.hintsLeft === 0 && !page.hint;
+    strikeButton.classList.toggle('ready', !page.over && page.typed.length >= MIN_WORD_LENGTH);
+    feedbackNode.textContent = note.text;
   }
 
   // ---- screens ----
@@ -97,11 +102,12 @@ export function createController(dictionary, audio) {
   }
 
   function showTitle() {
-    mode = game && game.lines.length > 0 && !game.over ? 'help' : 'title';
+    const playing = manuscript.page.lines.length > 0 || manuscript.pageIndex > 0;
+    mode = playing ? 'help' : 'title';
     const button = renderHowToPlay(overlay, {
-      number: game.machine.number,
+      number: manuscript.machine.number,
       best: records.best,
-      playing: mode === 'help',
+      playing,
       onStart: () => act({ type: 'strike' }),
     });
     button.focus({ preventScroll: true });
@@ -112,20 +118,31 @@ export function createController(dictionary, audio) {
     const first = renderPauseMenu(overlay, [
       { label: 'Back to the page', hint: 'Esc', primary: true, action: () => resume() },
       { label: 'How to play', hint: '?', action: () => showTitle() },
-      { label: 'Pull the page out', hint: 'ends this page and scores it', action: () => pullPage() },
-      { label: 'New typewriter', hint: 'a fresh page on another machine', action: () => startPage(randomTypewriter()) },
+      { label: 'Pull the page out', hint: 'hand it to the editor as it is', action: () => pullPage() },
+      { label: 'New typewriter', hint: 'start a fresh manuscript', action: () => startManuscript(randomTypewriter()) },
     ]);
     first.focus({ preventScroll: true });
   }
 
-  function showEnd() {
-    mode = 'end';
-    const button = renderEndOfPage(overlay, game, {
-      best: records.best,
-      newBest,
-      onNext: () => startPage(randomTypewriter()),
-      onRetry: () => startPage(game.machine.number),
-    });
+  /** The editor's verdict on the page just finished, or the last sheet if the manuscript is over. */
+  function showVerdict() {
+    if (manuscript.over) {
+      mode = 'end';
+      const button = renderLastSheet(overlay, manuscript.summary(), {
+        best: records.best,
+        newBest,
+        onNext: () => startManuscript(randomTypewriter()),
+        onRetry: () => startManuscript(manuscript.machine.number),
+      });
+      if (manuscript.state === 'published') audio.chime(4);
+      else audio.refuse();
+      button.focus({ preventScroll: true });
+      return;
+    }
+    mode = 'verdict';
+    const summary = manuscript.pages[manuscript.pages.length - 1];
+    const button = renderPageVerdict(overlay, summary, manuscript, { onNext: () => act({ type: 'strike' }) });
+    audio.chime(3);
     button.focus({ preventScroll: true });
   }
 
@@ -135,11 +152,11 @@ export function createController(dictionary, audio) {
     paint();
   }
 
-  // ---- the page ----
+  // ---- the manuscript ----
 
-  function startPage(number) {
-    clearTimeout(endTimer);
-    game = createPageGame(dictionary, number);
+  function startManuscript(number) {
+    clearTimeout(verdictTimer);
+    manuscript = createManuscript(dictionary, number);
     records.lastNumber = number;
     message = null;
     newBest = false;
@@ -149,30 +166,42 @@ export function createController(dictionary, audio) {
     paint();
   }
 
-  function finishPage(delay) {
-    newBest = recordPage(records, game.total, game.machine.number);
+  function turnPage() {
+    manuscript.turnPage();
+    message = null;
+    mode = 'play';
+    closeOverlay();
+    audio.pull();
     paint();
-    clearTimeout(endTimer);
-    if (delay === 0) showEnd();
-    else endTimer = setTimeout(showEnd, delay);
+    if (manuscript.over) finishPage(VERDICT_DELAY_MS);
+  }
+
+  /** The page has ended: show it a moment, then the editor's verdict. */
+  function finishPage(delay) {
+    if (manuscript.over) newBest = recordManuscript(records, manuscript.summary().total, manuscript.machine.number, manuscript.state);
+    paint();
+    clearTimeout(verdictTimer);
+    mode = 'waiting';
+    if (delay === 0) showVerdict();
+    else verdictTimer = setTimeout(showVerdict, delay);
   }
 
   function pullPage() {
-    if (game.over) return;
-    game.end('pulled');
+    if (!manuscript.pull()) return;
     audio.pull();
-    mode = 'play';
     closeOverlay();
-    finishPage(400);
+    finishPage(500);
   }
 
   function typeLetter(letter) {
-    const result = game.typeLetter(letter);
+    const result = manuscript.typeLetter(letter);
     if (result.ok) {
       message = null;
       const index = letter.charCodeAt(0) - 97;
-      audio.clack(game.keyboard.start[index] - game.keyboard.notches[index]);
+      if (result.ghost) audio.ghost();
+      else audio.clack(manuscript.keyboard.full[index] - manuscript.keyboard.notches[index]);
       keyboardView.pulse(letter, 'pressed');
+      if (result.slid !== 0) message = { kind: 'tip', text: `The carriage slid ${Math.abs(result.slid)} to put the ghost ${letter.toUpperCase()} under its twin.` };
     } else {
       message = { kind: 'bad', text: result.message };
       audio.refuse();
@@ -181,8 +210,20 @@ export function createController(dictionary, audio) {
     paint();
   }
 
+  function slide(delta) {
+    const result = manuscript.slide(delta);
+    if (result.ok) {
+      message = null;
+      audio.clack(0);
+    } else {
+      message = { kind: 'bad', text: result.message };
+      audio.refuse();
+    }
+    paint();
+  }
+
   function strike() {
-    const result = game.strike();
+    const result = manuscript.strike();
     if (!result.ok) {
       message = { kind: 'bad', text: result.message };
       audio.refuse();
@@ -192,19 +233,16 @@ export function createController(dictionary, audio) {
     audio.strike();
     pulseClass(strikeButton, 'pulled', 260);
     const { score } = result;
-    const extras = [`${score.length}×${score.length}`];
-    for (const letter of score.goldLetters) extras.push(`gold ${letter.toUpperCase()} ×2`);
-    if (score.stampMet) extras.push('stamp ×2');
+    const ghosts = result.ghostCount > 0 ? ` with ${result.ghostCount} ghost${result.ghostCount === 1 ? '' : 's'}` : '';
     if (result.cracked.length > 0) {
       audio.crack();
       for (const letter of result.cracked) keyboardView.pulse(letter, 'snapped');
-      const names = result.cracked.map((letter) => letter.toUpperCase()).join(', ');
-      message = { kind: 'warn', text: `+${formatNumber(score.total)} for ${result.word.toUpperCase()} · SNAP! ${names} cracked · ${formatNumber(result.typeableAfter)} words still typeable` };
+      message = { kind: 'warn', text: `+${formatNumber(score.total)}${ghosts}. SNAP! ${upper(result.cracked)} cracked: ghosts only from now on.` };
     } else {
-      message = { kind: 'good', text: `+${formatNumber(score.total)} for ${result.word.toUpperCase()} (${extras.join(', ')})` };
+      message = { kind: 'good', text: `+${formatNumber(score.total)} for ${result.word.toUpperCase()}${ghosts}.` };
     }
     if (score.multiplier > 1) audio.chime(Math.log2(score.multiplier) + 1);
-    if (game.over) finishPage(END_DELAY_MS);
+    if (manuscript.page.over) finishPage(VERDICT_DELAY_MS);
     else paint();
   }
 
@@ -215,7 +253,7 @@ export function createController(dictionary, audio) {
     audio.unlock();
     if (mode === 'title' || mode === 'help') {
       if (action.type === 'strike' || action.type === 'menu' || action.type === 'help') {
-        if (mode === 'title') startPage(game.machine.number);
+        if (mode === 'title') startManuscript(manuscript.machine.number);
         else resume();
       }
       return;
@@ -225,29 +263,39 @@ export function createController(dictionary, audio) {
       else if (action.type === 'help') showTitle();
       return;
     }
-    if (mode === 'end') {
-      if (action.type === 'strike') startPage(randomTypewriter());
-      else if (action.type === 'letter' && action.letter === 'r') startPage(game.machine.number);
+    if (mode === 'verdict') {
+      if (action.type === 'strike') turnPage();
       return;
     }
-    if (game.over) return;
+    if (mode === 'end') {
+      if (action.type === 'strike') startManuscript(randomTypewriter());
+      else if (action.type === 'letter' && action.letter === 'r') startManuscript(manuscript.machine.number);
+      return;
+    }
+    if (mode !== 'play' || manuscript.page.over) return;
     switch (action.type) {
       case 'letter':
         typeLetter(action.letter);
         break;
       case 'erase':
-        if (game.backspace()) {
+        if (manuscript.backspace()) {
           message = null;
           audio.clack(0);
         }
         paint();
         break;
+      case 'left':
+        slide(-1);
+        break;
+      case 'right':
+        slide(1);
+        break;
       case 'strike':
         strike();
         break;
       case 'hint': {
-        const hint = game.takeHint();
-        message = hint ? { kind: 'good', text: `Hint: try ${hint.pattern} (${hint.length} letters). ${game.hintsLeft} hint${game.hintsLeft === 1 ? '' : 's'} left.` } : { kind: 'bad', text: 'No hints left on this page.' };
+        const hint = manuscript.takeHint();
+        message = hint ? null : { kind: 'bad', text: 'No hints left on this page.' };
         paint();
         break;
       }
@@ -267,6 +315,8 @@ export function createController(dictionary, audio) {
 
   byId('button-erase').addEventListener('click', () => act({ type: 'erase' }));
   byId('button-hint').addEventListener('click', () => act({ type: 'hint' }));
+  byId('button-left').addEventListener('click', () => act({ type: 'left' }));
+  byId('button-right').addEventListener('click', () => act({ type: 'right' }));
   byId('button-pull').addEventListener('click', () => act({ type: 'pull' }));
   strikeButton.addEventListener('click', () => act({ type: 'strike' }));
   byId('button-help').addEventListener('click', () => act({ type: 'help' }));
@@ -283,22 +333,22 @@ export function createController(dictionary, audio) {
 
   return {
     act,
-    /** Opens the title sheet over a fresh page on typewriter `number`. */
+    /** Opens the title sheet over a fresh manuscript on typewriter `number`. */
     open(number) {
-      game = createPageGame(dictionary, number);
+      manuscript = createManuscript(dictionary, number);
       paint();
       showTitle();
     },
-    startPage,
+    startManuscript,
     showTitle,
     showMenu,
-    /** Ends the page now with no delay (for staged screenshots). */
-    finishNow() {
-      clearTimeout(endTimer);
-      showEnd();
+    /** Shows the verdict or last sheet now, with no delay (for staged screenshots). */
+    verdictNow() {
+      clearTimeout(verdictTimer);
+      showVerdict();
     },
-    get game() {
-      return game;
+    get manuscript() {
+      return manuscript;
     },
     get mode() {
       return mode;
